@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento para Sahyly · Diciembre</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías: Fraunces para títulos cálidos/editoriales, Inter para lectura fluida -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              950: '#0b1914',
+              900: '#122920',
+              800: '#1a3b2e',
+              700: '#24503e',
+            },
+            berry: {
+              900: '#3a0d16',
+              800: '#5c1422',
+              700: '#7d1c2f',
+              600: '#9e243c',
+            },
+            gold: {
+              200: '#f7e3a1',
+              300: '#eed074',
+              400: '#e2b847',
+              500: '#c99a2e',
+            },
+            cream: {
+              50: '#fdfaf3',
+              100: '#f8f1e3',
+              200: '#efe2c8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Fondo invernal cálido con profundidad */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b1914;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(158, 36, 60, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(226, 184, 71, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(36, 80, 62, 0.35) 0%, transparent 60%);
+      color: #fdfaf3;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Guirnalda de luces navideñas sutiles en la parte superior */
+    .string-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 1rem;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .bulb {
+      width: 9px;
+      height: 13px;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      margin-top: 6px;
+      animation: twinkle 3.2s infinite ease-in-out;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      background: #2b3d35;
+      border-radius: 1px;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.95);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    /* Tarjeta del calendario con brillo sutil */
+    .day-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease;
+    }
+
+    .day-card:not(.locked):hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(238, 208, 116, 0.45);
+    }
+
+    .day-card:not(.locked):active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    /* Patrón de bastón de caramelo (rayas diagonales blancas y rojas) para días ya abiertos */
+    .candy-cane-card {
+      background-color: #fffaf5;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #fffaf5 0px,
+        #fffaf5 12px,
+        #c8233c 12px,
+        #c8233c 24px
+      );
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Animación suave para el trineo de Santa y detalles flotantes */
+    @keyframes sleighFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1deg);
+      }
+    }
+
+    .santa-sleigh-float {
+      animation: sleighFloat 5.5s ease-in-out infinite;
+    }
+
+    /* Nieve suave */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Animación suave de entrada para modales */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-enter {
+      animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 25, 20, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(238, 208, 116, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(238, 208, 116, 0.45);
+    }
+  </style>
+</head>
+<body class="selection:bg-gold-400/30 selection:text-gold-200">
+
+  <!-- Lienzo de nieve animada opcional -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Guirnalda superior de luces navideñas -->
+  <header class="relative z-20">
+    <div class="w-full border-b border-gold-300/15 bg-pine-950/70 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto">
+        <div id="string-lights" class="string-lights h-7" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Barra superior de controles sutiles -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-end">
+      <!-- Botón para alternar nieve -->
+      <button
+        id="toggle-snow-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-pine-800/80 hover:bg-pine-700/80 text-cream-100 border border-gold-300/25 transition cursor-pointer"
+        title="Activar o pausar la nieve"
+      >
+        <span id="snow-icon">❄️</span>
+        <span id="snow-label">Nieve: Activa</span>
+      </button>
+    </div>
+
+    <!-- Decoración navideña flotante: Santa Claus con sus renos en el cielo -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-2 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      <div class="flex justify-center sm:justify-end sm:pr-8 opacity-90 santa-sleigh-float">
+        <svg class="w-64 sm:w-80 h-auto drop-shadow-[0_6px_14px_rgba(226,184,71,0.28)]" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Estela mágica dorada -->
+          <path d="M8 52 Q 70 40, 135 48 T 250 42" stroke="#eed074" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.65"/>
+          <circle cx="24" cy="46" r="1.8" fill="#f7e3a1"/>
+          <circle cx="52" cy="54" r="1.4" fill="#f7e3a1"/>
+          <circle cx="88" cy="41" r="2" fill="#eed074"/>
+          <circle cx="118" cy="51" r="1.5" fill="#f7e3a1"/>
+
+          <!-- Trineo de Santa -->
+          <g transform="translate(126, 22)">
+            <!-- Patines dorados -->
+            <path d="M4 34 H54 C60 34, 63 29, 60 25" stroke="#e2b847" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M16 34 V27 M42 34 V27" stroke="#e2b847" stroke-width="2"/>
+            <!-- Cuerpo rojo del trineo -->
+            <path d="M8 16 C8 25, 14 28, 24 28 H46 C53 28, 57 23, 56 17 L50 17 C49 21, 44 21, 40 21 H22 C17 21, 14 17, 13 12 Z" fill="#9e243c" stroke="#eed074" stroke-width="1.2"/>
+            <!-- Saco de regalos -->
+            <circle cx="21" cy="14" r="6.5" fill="#c99a2e"/>
+            <rect x="25" y="10" width="6" height="6" rx="1" fill="#24503e"/>
+            <!-- Santa -->
+            <circle cx="38" cy="14" r="5" fill="#b91c1c"/>
+            <circle cx="38" cy="8.5" r="3.4" fill="#fde68a"/>
+            <!-- Barba y gorro -->
+            <path d="M35.5 9.5 Q38 14 40.5 9.5" fill="#ffffff"/>
+            <path d="M35 7 C36 3, 41 3, 42 7 Z" fill="#dc2626"/>
+            <circle cx="42.5" cy="6.5" r="1.3" fill="#ffffff"/>
+          </g>
+
+          <!-- Riendas -->
+          <path d="M180 36 Q 215 32, 248 34 T 308 29" stroke="#eed074" stroke-width="1.1" opacity="0.8"/>
+
+          <!-- Reno 1 (atrás) -->
+          <g transform="translate(238, 22)">
+            <ellipse cx="14" cy="17" rx="9" ry="5" fill="#a16207"/>
+            <path d="M8 21 L5 29 M11 21 L10 29 M18 21 L19 29 M21 21 L24 28" stroke="#854d0e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="23" cy="11" r="4" fill="#a16207"/>
+            <path d="M22 7 L20 2 M22 4 L18 4 M24 7 L26 2 M24 4 L28 4" stroke="#f7e3a1" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Reno 2 (Rodolfo guía adelante con nariz roja brillante) -->
+          <g transform="translate(292, 16)">
+            <ellipse cx="14" cy="17" rx="9.5" ry="5.2" fill="#b45309"/>
+            <path d="M7 21 L4 29 M11 21 L9 29 M18 21 L20 29 M21 21 L25 27" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="24" cy="11" r="4.2" fill="#b45309"/>
+            <circle cx="28.3" cy="11.2" r="1.8" fill="#ef4444"/>
+            <circle cx="28.3" cy="11.2" r="4" fill="#ef4444" opacity="0.35"/>
+            <path d="M23 7 L21 1.5 M23 4 L19 4 M25 7 L27 1.5 M25 4 L29 4" stroke="#f7e3a1" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Hero / Dedicatoria principal para Sahyly -->
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-2 pb-8 text-center">
+      <!-- Cascanueces decorativo izquierdo (estilo kawaii: chaqueta roja, sombrero con caramelo y barba blanca) -->
+      <div class="hidden md:block absolute left-1 lg:left-3 top-2 pointer-events-none select-none" aria-hidden="true">
+        <svg class="w-24 lg:w-28 h-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M90 12 C78 12, 74 28, 78 52 L102 52 C106 28, 102 12, 90 12 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M52 84 C34 82, 32 100, 38 107 C24 114, 24 134, 38 139 C32 152, 46 164, 58 156" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M128 84 C146 82, 148 100, 142 107 C156 114, 156 134, 142 139 C148 152, 134 164, 122 156" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="44" y="82" width="92" height="76" rx="34" fill="#F8D2AE" stroke="#3B2B23" stroke-width="4.5"/>
+          <path d="M52 38 C52 28, 128 28, 128 38 L123 86 C123 96, 57 96, 57 86 Z" fill="#464543" stroke="#3B2B23" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M57 74 Q90 88 123 74" stroke="#F6D53B" stroke-width="6" stroke-linecap="round"/>
+          <path d="M57 74 Q90 88 123 74" stroke="#3B2B23" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 5"/>
+          <circle cx="57" cy="73" r="4.5" fill="#F6D53B" stroke="#3B2B23" stroke-width="2.5"/>
+          <circle cx="123" cy="73" r="4.5" fill="#F6D53B" stroke="#3B2B23" stroke-width="2.5"/>
+          <circle cx="90" cy="64" r="13" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3.5"/>
+          <path d="M90 64 L90 52 A12 12 0 0 1 99 56 Z" fill="#E0433E"/>
+          <path d="M90 64 L102 64 A12 12 0 0 1 98 73 Z" fill="#E0433E"/>
+          <path d="M90 64 L90 76 A12 12 0 0 1 81 72 Z" fill="#E0433E"/>
+          <path d="M90 64 L78 64 A12 12 0 0 1 82 55 Z" fill="#E0433E"/>
+          <path d="M64 105 Q69 102 74 105" stroke="#3B2B23" stroke-width="3" stroke-linecap="round"/>
+          <path d="M106 105 Q111 102 116 105" stroke="#3B2B23" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="69" cy="119" r="8.5" fill="#3B2B23"/>
+          <circle cx="111" cy="119" r="8.5" fill="#3B2B23"/>
+          <rect x="80" y="136" width="20" height="13" rx="3" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3"/>
+          <path d="M80 142.5 H100 M86.5 136 V149 M93.5 136 V149" stroke="#3B2B23" stroke-width="2.2"/>
+          <path d="M77 146 C77 156, 84 164, 90 167 C96 164, 103 156, 103 146" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M90 132 C82 126, 72 135, 62 134 C68 142, 82 142, 90 136 C98 142, 112 142, 118 134 C108 135, 98 126, 90 132 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="43" y="157" width="16" height="32" rx="8" fill="#D9383A" stroke="#3B2B23" stroke-width="4"/>
+          <rect x="121" y="157" width="16" height="32" rx="8" fill="#D9383A" stroke="#3B2B23" stroke-width="4"/>
+          <circle cx="51" cy="189" r="6.5" fill="#F8D2AE" stroke="#3B2B23" stroke-width="3.5"/>
+          <circle cx="129" cy="189" r="6.5" fill="#F8D2AE" stroke="#3B2B23" stroke-width="3.5"/>
+          <path d="M40 158 C44 151, 56 151, 60 158 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3"/>
+          <path d="M120 158 C124 151, 136 151, 140 158 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3"/>
+          <path d="M62 192 L70 206 H110 L118 192 Z" fill="#3B78B8" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M72 205 H89 V216 C89 220, 67 221, 67 215 C67 210, 72 208, 72 205 Z" fill="#464543" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M108 205 H91 V216 C91 220, 113 221, 113 215 C113 210, 108 208, 108 205 Z" fill="#464543" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M56 155 H124 L127 194 Q90 201 53 194 Z" fill="#D9383A" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M68 164 H112 M68 172 H112 M68 180 H112" stroke="#F6D53B" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="54" y="185" width="72" height="5.5" fill="#FFFFFF" stroke="#3B2B23" stroke-width="2"/>
+          <path d="M54 194 L90 198 L126 194" stroke="#F6D53B" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Cascanueces decorativo derecho (estilo kawaii: chaqueta azul con lazos dorados y corazón en el sombrero) -->
+      <div class="hidden md:block absolute right-1 lg:right-3 top-2 pointer-events-none select-none" aria-hidden="true">
+        <svg class="w-24 lg:w-28 h-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M90 12 C76 14, 71 30, 77 54 L103 54 C109 30, 104 14, 90 12 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M90 24 V52" stroke="#3B2B23" stroke-width="3" stroke-linecap="round"/>
+          <path d="M52 84 C34 82, 32 100, 38 107 C24 114, 24 134, 38 139 C32 152, 46 164, 58 156" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M128 84 C146 82, 148 100, 142 107 C156 114, 156 134, 142 139 C148 152, 134 164, 122 156" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="44" y="82" width="92" height="76" rx="34" fill="#F8D2AE" stroke="#3B2B23" stroke-width="4.5"/>
+          <path d="M52 38 C52 28, 128 28, 128 38 L123 86 C123 96, 57 96, 57 86 Z" fill="#464543" stroke="#3B2B23" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M57 74 Q90 86 123 74 L121 84 Q90 95 59 84 Z" fill="#F6D53B" stroke="#3B2B23" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="90" cy="83" r="3.5" fill="#E0433E" stroke="#3B2B23" stroke-width="2"/>
+          <circle cx="76" cy="81" r="2.5" fill="#FFFFFF" stroke="#3B2B23" stroke-width="1.8"/>
+          <circle cx="104" cy="81" r="2.5" fill="#FFFFFF" stroke="#3B2B23" stroke-width="1.8"/>
+          <path d="M90 73 C90 73, 76 64, 76 55 C76 49, 83 47, 90 53 C97 47, 104 49, 104 55 C104 64, 90 73, 90 73 Z" fill="#E0433E" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M90 73 C90 73, 76 64, 76 55 C76 49, 83 47, 90 53 C97 47, 104 49, 104 55 C104 64, 90 73, 90 73 Z" stroke="#3B2B23" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M64 105 Q69 102 74 105" stroke="#3B2B23" stroke-width="3" stroke-linecap="round"/>
+          <path d="M106 105 Q111 102 116 105" stroke="#3B2B23" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="69" cy="119" r="8.5" fill="#3B2B23"/>
+          <circle cx="111" cy="119" r="8.5" fill="#3B2B23"/>
+          <path d="M90 132 C82 126, 72 135, 62 134 C68 142, 82 142, 90 136 C98 142, 112 142, 118 134 C108 135, 98 126, 90 132 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="43" y="157" width="16" height="32" rx="8" fill="#3B78B8" stroke="#3B2B23" stroke-width="4"/>
+          <rect x="121" y="157" width="16" height="32" rx="8" fill="#3B78B8" stroke="#3B2B23" stroke-width="4"/>
+          <circle cx="51" cy="189" r="6.5" fill="#F8D2AE" stroke="#3B2B23" stroke-width="3.5"/>
+          <circle cx="129" cy="189" r="6.5" fill="#F8D2AE" stroke="#3B2B23" stroke-width="3.5"/>
+          <path d="M40 158 C44 151, 56 151, 60 158 Z" fill="#F39C38" stroke="#3B2B23" stroke-width="3"/>
+          <path d="M120 158 C124 151, 136 151, 140 158 Z" fill="#F39C38" stroke="#3B2B23" stroke-width="3"/>
+          <path d="M62 192 L70 206 H110 L118 192 Z" fill="#FFFFFF" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M72 205 H89 V216 C89 220, 67 221, 67 215 C67 210, 72 208, 72 205 Z" fill="#464543" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M108 205 H91 V216 C91 220, 113 221, 113 215 C113 210, 108 208, 108 205 Z" fill="#464543" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M56 155 H124 L127 194 Q90 201 53 194 Z" fill="#3B78B8" stroke="#3B2B23" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M68 164 Q90 169 112 164 M68 173 Q90 178 112 173 M68 182 Q90 187 112 182" stroke="#F39C38" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M54 193 Q90 199 126 193" stroke="#F39C38" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-berry-800/60 border border-gold-300/25 text-gold-200 text-xs sm:text-sm mb-4">
+        <span>✨</span>
+        <span id="recipient-badge">Un detalle especial para mi personita favorita</span>
+      </div>
+
+      <h1 id="main-title" class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-cream-50 leading-tight">
+        Un rincón de diciembre hecho para <span class="text-gold-300 italic">Sahyly</span>
+      </h1>
+
+      <p id="main-subtitle" class="mt-3 sm:mt-4 text-sm sm:text-base text-cream-200/85 max-w-2xl mx-auto leading-relaxed">
+        31 días con distintos detalles importantes para ti, como recuerdos, pequeños detalles o regalos muy importantes y sorpresas para hacer que este diciembre sea un diciembre distinto para ti ❤️
+      </p>
+
+      <!-- Barra de progreso del mes -->
+      <div class="mt-7 max-w-xl mx-auto bg-pine-900/75 border border-gold-300/20 rounded-2xl p-4 sm:p-5 backdrop-blur-sm shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2.5">
+          <span class="font-medium text-cream-100">
+            Progreso de diciembre: <strong id="unlocked-count" class="text-gold-300">1</strong> de <strong class="text-cream-50">31</strong> días disponibles
+          </span>
+          <span class="text-cream-200/75">
+            Abiertos: <strong id="opened-count" class="text-gold-200">0</strong>/31
+          </span>
+        </div>
+
+        <div class="w-full h-2.5 bg-pine-950 rounded-full overflow-hidden border border-gold-300/15">
+          <div
+            id="progress-bar"
+            class="h-full bg-gradient-to-r from-berry-600 via-gold-400 to-gold-200 rounded-full transition-all duration-500"
+            style="width: 3.2%;"
+          ></div>
+        </div>
+
+        <p id="date-status-note" class="mt-2.5 text-xs text-cream-200/70">
+          Hoy es 1 de diciembre · El Día 1 ya está listo para abrirse.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cuadrícula principal de 31 días -->
+  <main class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <!-- Leyenda de estados -->
+    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-cream-200/75 mb-6">
+      <span class="inline-flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-gold-400 shadow-[0_0_8px_rgba(226,184,71,0.7)]"></span>
+        <span>Día de hoy</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-flex overflow-hidden rounded-sm border border-gold-300/40">
+          <span class="w-1.5 h-3 bg-emerald-700"></span>
+          <span class="w-1.5 h-3 bg-berry-700"></span>
+        </span>
+        <span>Por abrir (verde y rojo)</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm candy-cane-card border border-white/60"></span>
+        <span>Ya abierto (bastón de caramelo)</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-flex overflow-hidden rounded-sm border border-cream-100/20 opacity-65">
+          <span class="w-1.5 h-3 bg-emerald-950"></span>
+          <span class="w-1.5 h-3 bg-berry-950"></span>
+        </span>
+        <span>Aún bloqueado</span>
+      </span>
+    </div>
+
+    <!-- Grid de tarjetas del 1 al 31 -->
+    <div
+      id="calendar-grid"
+      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5 sm:gap-4"
+      role="list"
+      aria-label="Días del calendario de adviento de diciembre"
+    >
+      <!-- Generado dinámicamente por JavaScript -->
+    </div>
+
+    <!-- Franja decorativa navideña en el espacio inferior antes del pie de página -->
+    <div class="mt-12 flex flex-col items-center justify-center text-center select-none pointer-events-none" aria-hidden="true">
+      <div class="flex items-center justify-center gap-4 sm:gap-6 text-xl sm:text-2xl opacity-85">
+        <span>🎄</span>
+        <span>🦌</span>
+        <span>🎅</span>
+        <span>🍭</span>
+        <span>🎁</span>
+        <span>✨</span>
+      </div>
+      <div class="mt-3 w-48 h-px bg-gradient-to-r from-transparent via-gold-300/35 to-transparent"></div>
+    </div>
+  </main>
+
+  <!-- Pie de página cálido -->
+  <footer class="relative z-20 border-t border-gold-300/20 bg-pine-950/90 backdrop-blur-md py-7 px-4 text-center text-sm text-cream-100">
+    <div class="max-w-4xl mx-auto flex items-center justify-center">
+      <p class="tracking-wide">Hecho con cariño para <span class="text-gold-300 font-semibold">Sahyly</span></p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: REGALO DEL DÍA                                               -->
+  <!-- ===================================================================== -->
+  <div
+    id="gift-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-day-title"
+  >
+    <div
+      id="gift-modal-card"
+      class="modal-enter relative w-full max-w-2xl bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/35 rounded-3xl shadow-2xl overflow-hidden my-auto"
+    >
+      <!-- Banda superior decorativa -->
+      <div class="bg-gradient-to-r from-berry-800 via-berry-700 to-berry-800 px-5 sm:px-7 py-4 border-b border-gold-300/25 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span
+            id="modal-day-badge"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gold-400/20 border border-gold-300/40 text-gold-200 font-display font-bold text-lg"
+          >
+            1
+          </span>
+          <div>
+            <p id="modal-date-label" class="text-xs uppercase tracking-wider text-gold-200/90 font-medium">
+              1 de diciembre · Primer chat
+            </p>
+            <h2 id="modal-day-title" class="font-display text-xl sm:text-2xl font-semibold text-cream-50">
+              Título del regalo
+            </h2>
+          </div>
+        </div>
+
+        <button
+          id="close-gift-modal"
+          type="button"
+          class="w-9 h-9 rounded-full bg-pine-950/50 hover:bg-pine-950 text-cream-100 flex items-center justify-center border border-gold-300/20 transition cursor-pointer"
+          aria-label="Cerrar regalo"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Cuerpo del regalo -->
+      <div class="p-5 sm:p-7 space-y-5 max-h-[78vh] overflow-y-auto">
+        <!-- Categoría / Tipo de recuerdo -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            id="modal-category-pill"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-300/30"
+          >
+            <span>💌</span>
+            <span id="modal-category-text">Recuerdo especial</span>
+          </span>
+
+          <span id="modal-opened-status" class="text-xs text-cream-200/65">
+            Desbloqueado para Sahyly
+          </span>
+        </div>
+
+        <!-- Frase o cita destacada opcional -->
+        <blockquote
+          id="modal-quote-box"
+          class="hidden border-l-2 border-gold-400 bg-pine-950/60 rounded-r-xl px-4 py-3 italic text-gold-200 font-display text-base sm:text-lg"
+        >
+          "<span id="modal-quote-text"></span>"
+        </blockquote>
+
+        <!-- Nota / historia del día -->
+        <div class="space-y-3 text-cream-100/90 text-sm sm:text-base leading-relaxed">
+          <p id="modal-note-text" class="whitespace-pre-line"></p>
+        </div>
+
+        <!-- Espacio de recuerdo / captura / detalle visual opcional -->
+        <div
+          id="modal-memory-box"
+          class="hidden bg-pine-950/75 border border-gold-300/20 rounded-2xl p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-300">
+              📸 Recuerdo / Captura / Detalle
+            </span>
+            <span id="modal-memory-caption" class="text-xs text-cream-200/70"></span>
+          </div>
+
+          <!-- Imagen única opcional (para otros días que tengan una sola foto) -->
+          <div id="modal-image-wrapper" class="hidden rounded-xl overflow-hidden border border-gold-300/15 bg-pine-900">
+            <img
+              id="modal-memory-image"
+              src=""
+              alt="Recuerdo especial para Sahyly"
+              class="w-full max-h-80 object-contain bg-pine-950"
+            />
+          </div>
+
+          <!-- Galería en 3 pilares uno al lado del otro: chat inicial, flores y Link -->
+          <div id="modal-gallery-wrapper" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <!-- Pilar 1: Captura original del primer chat (08/08/2025) -->
+            <div class="rounded-xl overflow-hidden border border-gold-300/25 bg-[#31135e] flex flex-col justify-between shadow-md">
+              <div class="relative flex-1 flex items-center justify-center bg-[#31135e] min-h-[210px] p-1">
+                <img
+                  src="chat_inicial.png"
+                  alt="Captura de nuestro primer chat el 08/08/2025"
+                  class="w-full h-56 object-contain rounded-lg"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="hidden flex-col items-center justify-center p-4 text-center text-xs text-purple-100 gap-1.5">
+                  <span class="text-2xl">💬</span>
+                  <span class="font-semibold text-gold-200">chat_inicial.png</span>
+                  <span class="text-[11px] opacity-80">Guarda tu captura del 08/08/2025 con este nombre junto a index.html</span>
+                </div>
+              </div>
+              <div class="px-2.5 py-2 bg-black/35 border-t border-white/10 text-[10px] text-gold-200 text-center font-medium leading-tight">
+                💬 Primer chat · 08/08/2025
+              </div>
+            </div>
+
+            <!-- Pilar 2: Ramo de flores original -->
+            <div class="rounded-xl overflow-hidden border border-gold-300/25 bg-[#08080a] flex flex-col justify-between shadow-md">
+              <div class="relative flex-1 flex items-center justify-center bg-[#08080a] min-h-[210px] p-1">
+                <img
+                  src="flores.jpg"
+                  alt="Primeras fotos que compartimos desde el 21 de abril"
+                  class="w-full h-56 object-contain rounded-lg"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="hidden flex-col items-center justify-center p-4 text-center text-xs text-cream-100 gap-1.5">
+                  <span class="text-2xl">💐</span>
+                  <span class="font-semibold text-gold-200">flores.jpg</span>
+                  <span class="text-[11px] opacity-80">Guarda la imagen de las flores con este nombre junto a index.html</span>
+                </div>
+              </div>
+              <div class="px-2.5 py-2 bg-white/5 border-t border-white/10 text-[10px] text-gold-200 text-center font-medium leading-tight">
+                💐 Primeras fotos que compartimos desde el 21 de abril
+              </div>
+            </div>
+
+            <!-- Pilar 3: Dibujo de Link original -->
+            <div class="rounded-xl overflow-hidden border border-gold-300/25 bg-[#464749] flex flex-col justify-between shadow-md">
+              <div class="relative flex-1 flex items-center justify-center bg-[#464749] min-h-[210px] p-1">
+                <img
+                  src="link.jpg"
+                  alt="Primeras fotos que compartimos desde el 21 de abril"
+                  class="w-full h-56 object-contain rounded-lg"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="hidden flex-col items-center justify-center p-4 text-center text-xs text-cream-100 gap-1.5">
+                  <span class="text-2xl">🗡️</span>
+                  <span class="font-semibold text-gold-200">link.jpg</span>
+                  <span class="text-[11px] opacity-80">Guarda la imagen de Link con este nombre junto a index.html</span>
+                </div>
+              </div>
+              <div class="px-2.5 py-2 bg-black/30 border-t border-white/10 text-[10px] text-gold-200 text-center font-medium leading-tight">
+                🗡️ Primeras fotos que compartimos desde el 21 de abril
+              </div>
+            </div>
+          </div>
+
+          <!-- Texto descriptivo del recuerdo debajo de los 3 pilares -->
+          <p id="modal-memory-placeholder-note" class="text-xs text-cream-200/85 leading-relaxed"></p>
+        </div>
+
+        <!-- Reproductor / Enlace de canción ("Enchanted" de Taylor Swift en el Día 1) -->
+        <div
+          id="modal-song-box"
+          class="hidden bg-gradient-to-r from-berry-900/80 to-pine-900/90 border border-gold-300/30 rounded-2xl p-4 sm:p-5"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="text-xs uppercase tracking-wider text-gold-300 font-semibold">
+                🎵 Canción del día
+              </p>
+              <h3 id="modal-song-title" class="font-display text-lg font-semibold text-cream-50">
+                Enchanted — Taylor Swift
+              </h3>
+              <p id="modal-song-note" class="text-xs sm:text-sm text-cream-200/80">
+                Dale clic para escuchar o abrir en tu plataforma favorita.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                id="toggle-ambient-chime-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-pine-950 transition cursor-pointer shadow"
+              >
+                ✨ Escuchar melodía suave
+              </button>
+              <a
+                id="modal-song-link"
+                href="https://www.youtube.com/results?search_query=Taylor+Swift+Enchanted"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine-950/70 hover:bg-pine-950 text-gold-200 border border-gold-300/35 transition inline-flex items-center gap-1"
+              >
+                <span>Abrir canción</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+          <p id="chime-status" class="mt-2.5 text-xs text-gold-200/80 hidden"></p>
+        </div>
+
+        <!-- Pequeño reto o detalle extra opcional -->
+        <div
+          id="modal-extra-box"
+          class="hidden bg-gold-400/10 border border-gold-300/25 rounded-2xl p-4 text-xs sm:text-sm text-cream-100"
+        >
+          <span class="font-semibold text-gold-300">🎄 Detalle extra: </span>
+          <span id="modal-extra-text"></span>
+        </div>
+      </div>
+
+      <!-- Pie del modal -->
+      <div class="px-5 sm:px-7 py-4 bg-pine-950/80 border-t border-gold-300/15 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button
+            id="prev-day-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-pine-800 hover:bg-pine-700 text-cream-100 border border-gold-300/20 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+          >
+            ← Día anterior
+          </button>
+          <button
+            id="next-day-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-pine-800 hover:bg-pine-700 text-cream-100 border border-gold-300/20 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+          >
+            Día siguiente →
+          </button>
+        </div>
+
+        <button
+          id="done-gift-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-400 to-gold-300 hover:from-gold-300 hover:to-gold-200 text-pine-950 transition cursor-pointer shadow"
+        >
+          Guardar y volver al calendario
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: AVISO DE DÍA BLOQUEADO                                       -->
+  <!-- ===================================================================== -->
+  <div
+    id="locked-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="locked-modal-title"
+  >
+    <div class="modal-enter w-full max-w-md bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/30 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-berry-800/70 border border-gold-300/30 flex items-center justify-center text-2xl mb-4">
+        🔒
+      </div>
+      <h2 id="locked-modal-title" class="font-display text-2xl font-semibold text-cream-50">
+        Aún falta un poquito
+      </h2>
+      <p id="locked-modal-message" class="mt-2.5 text-sm text-cream-200/85 leading-relaxed">
+        Este regalo está guardado con llave navideña y se abrirá cuando llegue su día de diciembre.
+      </p>
+      <button
+        id="close-locked-modal"
+        type="button"
+        class="mt-5 w-full py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-pine-950 font-semibold text-sm transition cursor-pointer"
+      >
+        Entendido, esperaré su día ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN Y DATOS EDITABLES DEL CALENDARIO (1 AL 31)   -->
+  <!-- ===================================================================== -->
+  <script>
+    const CONFIG = {
+      recipientName: 'Sahyly',
+      firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
+      overrideDateISO: null,
+    };
+
+    const CALENDAR_GIFTS = [
+      {
+        day: 1,
+        dateLabel: `1 de diciembre · ${CONFIG.firstChatDate}`,
+        title: 'El día en que empezó nuestra historia',
+        category: 'El origen · Primer chat',
+        icon: '✨',
+        quote: 'It was enchanting to meet you.',
+        note:
+          'Hoy empieza diciembre, un mes que debe ser especial por su alegría, y no se me ocurrió mejor forma de iniciar este calendario de adviento que recordando el día que nos conocimos, volviendo donde todo empezó.\n\n' +
+          'Sé que odias las cartas y las notas, aunque me dices que cuando te escribo una te ocurre una contradicción; y bueno, espero este siga siendo el caso, porque realmente me esfuerzo escribiendo detalles así para hacerte saber lo valiosa que eres.\n\n' +
+          'Como te recordé varias veces, me llamaste mucho la atención y me dio mucha curiosidad saber cómo eres y conocerte más, pero fui extremadamente penoso y miedoso de que me rechaces. Pasó el tiempo, ocurrieron las cosas y yo, en vez de alejarme, decidí mantenerme cerca de ti, así sea sin tener una conexión en su momento, porque sabía que eres una persona muy valiosa.\n\n' +
+          'Y luego sucedió todo: a partir de abril nos acercamos, me cautivaste con cómo me buscabas para estar contigo, me preguntabas cómo estaba, me llamabas o me mandabas cosas random que me hacían sentir muy satisfecho. Y aquí estoy, junto a ti, creando recuerdos muy bonitos así sea a través de una pantalla, pasando por altibajos y haciéndote saber que, como te prometí, estaré contigo en las buenas y en las malas, así lamentablemente el tiempo cambie las cosas.\n\n' +
+          'Ojalá cada puerta que abras este mes te recuerde cuánto te aprecio y lo feliz que me hace haber coincidido contigo.',
+        memory: {
+          caption: '08/08/2025 · Nuestro inicio y las primeras fotos que compartimos',
+          imageUrl: '',
+          showDay1Gallery: true,
+          placeholderNote:
+            'Desde ese primer "Se me cayó el wifi / hOlaaaAaaAa" hasta las flores y Link que nos compartimos al principio: pequeños pedacitos de cómo empezó todo, a hoy día, como compartimos las fotos de southpark',
+        },
+        song: {
+          title: 'Enchanted — Taylor Swift',
+          note: 'Estuve investigando canciones de Taylor, y escuchando esta sentí así de especial haber coincidido contigo aquel día en Valorant.',
+          url: 'https://www.youtube.com/results?search_query=Taylor+Swift+Enchanted',
+        },
+        extra:
+          'Cada día de diciembre desbloqueará una puerta nueva en este calendario. Vuelve mañana para descubrir el Día 2.',
+      },
+      ...Array.from({ length: 30 }, (_, idx) => {
+        const dayNum = idx + 2;
+        return {
+          day: dayNum,
+          dateLabel: `${dayNum} de diciembre`,
+          title: `Sorpresa del Día ${dayNum}`,
+          category: 'Detalle guardado',
+          icon: '🎁',
+          quote: '',
+          note: `Este detalle del ${dayNum} de diciembre está preparado especialmente para ti, Sahyly.`,
+          memory: null,
+          song: null,
+          extra: '',
+        };
+      }),
+    ];
+
+    const STORAGE_KEYS = {
+      openedDays: 'sahily_advent_2026_opened_days',
+      snowEnabled: 'sahily_advent_2026_snow_enabled',
+    };
+
+    let state = {
+      openedDays: new Set(),
+      snowEnabled: true,
+      activeModalDay: null,
+    };
+
+    let audioCtx = null;
+    let chimeInterval = null;
+    let isChimePlaying = false;
+
+    function loadState() {
+      try {
+        const savedOpened = localStorage.getItem(STORAGE_KEYS.openedDays);
+        if (savedOpened) {
+          const parsed = JSON.parse(savedOpened);
+          if (Array.isArray(parsed)) {
+            state.openedDays = new Set(parsed.map(Number));
+          }
+        }
+        const savedSnow = localStorage.getItem(STORAGE_KEYS.snowEnabled);
+        if (savedSnow !== null) {
+          state.snowEnabled = savedSnow === 'true';
+        }
+      } catch (err) {
+        console.warn('No se pudo leer localStorage:', err);
+      }
+    }
+
+    function saveOpenedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.openedDays, JSON.stringify([...state.openedDays]));
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.snowEnabled, String(state.snowEnabled));
+      } catch (err) {
+        console.warn('No se pudieron guardar preferencias:', err);
+      }
+    }
+
+    function getCurrentReferenceDate() {
+      if (CONFIG.overrideDateISO) {
+        const parsed = new Date(CONFIG.overrideDateISO + 'T12:00:00');
+        if (!Number.isNaN(parsed.getTime())) return parsed;
+      }
+      return new Date();
+    }
+
+    function getMaxUnlockedDay() {
+      const now = getCurrentReferenceDate();
+      const month = now.getMonth();
+      const dayOfMonth = now.getDate();
+
+      if (month === 11) {
+        return Math.min(31, Math.max(1, dayOfMonth));
+      }
+      if (month < 11) {
+        return 0;
+      }
+      return 31;
+    }
+
+    function isDayUnlocked(dayNumber) {
+      return dayNumber <= getMaxUnlockedDay();
+    }
+
+    function isTodayDay(dayNumber) {
+      const now = getCurrentReferenceDate();
+      return now.getMonth() === 11 && now.getDate() === dayNumber;
+    }
+
+    function updateProgressHeader() {
+      const unlockedCount = getMaxUnlockedDay();
+      const openedCount = state.openedDays.size;
+
+      document.getElementById('unlocked-count').textContent = String(unlockedCount);
+      document.getElementById('opened-count').textContent = String(openedCount);
+
+      const percent = Math.round((unlockedCount / 31) * 1000) / 10;
+      document.getElementById('progress-bar').style.width = `${Math.max(percent, unlockedCount > 0 ? 3.2 : 0)}%`;
+
+      const now = getCurrentReferenceDate();
+      const statusEl = document.getElementById('date-status-note');
+      if (now.getMonth() === 11) {
+        const d = now.getDate();
+        statusEl.textContent = `Hoy es ${d} de diciembre · ${d === 1 ? 'El Día 1 ya está disponible para abrir.' : `Los días 1 al ${d} están desbloqueados.`}`;
+      } else {
+        statusEl.textContent = 'El calendario se desbloquea día a día durante el mes de diciembre.';
+      }
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      CALENDAR_GIFTS.forEach((gift) => {
+        const unlocked = isDayUnlocked(gift.day);
+        const opened = state.openedDays.has(gift.day);
+        const today = isTodayDay(gift.day);
+        const isOddDay = gift.day % 2 === 1;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('role', 'listitem');
+
+        let cardClasses =
+          'day-card relative group rounded-2xl p-4 text-left flex flex-col justify-between min-h-[128px] border transition focus:outline-none focus:ring-2 focus:ring-gold-300/70 ';
+
+        if (!unlocked) {
+          cardClasses += isOddDay
+            ? 'locked bg-gradient-to-br from-emerald-950/90 via-pine-900/90 to-pine-950/95 border-emerald-400/20 text-cream-200/55 cursor-not-allowed'
+            : 'locked bg-gradient-to-br from-berry-900/80 via-berry-950/90 to-pine-950/95 border-rose-400/20 text-cream-200/55 cursor-not-allowed';
+        } else if (opened) {
+          cardClasses +=
+            'candy-cane-card border-white/80 text-pine-950 cursor-pointer';
+        } else if (isOddDay) {
+          cardClasses +=
+            'bg-gradient-to-br from-emerald-800 via-pine-800 to-pine-900 border-gold-300/55 text-cream-50 cursor-pointer ' +
+            (today ? 'ring-2 ring-gold-300 shadow-[0_0_24px_-4px_rgba(226,184,71,0.65)]' : '');
+        } else {
+          cardClasses +=
+            'bg-gradient-to-br from-berry-700 via-berry-800 to-berry-900 border-gold-300/55 text-cream-50 cursor-pointer ' +
+            (today ? 'ring-2 ring-gold-300 shadow-[0_0_24px_-4px_rgba(226,184,71,0.65)]' : '');
+        }
+
+        card.className = cardClasses;
+
+        const statusBadge = !unlocked
+          ? '<span class="text-xs opacity-75" aria-label="Bloqueado">🔒</span>'
+          : opened
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pine-950 text-cream-50 shadow-sm">✓ Abierto</span>'
+            : today
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-400 text-pine-950 shadow-sm">Hoy</span>'
+              : '<span class="text-xs text-gold-200 font-medium">🎁 Abrir</span>';
+
+        if (opened) {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-berry-700/35 font-display text-xl sm:text-2xl font-bold text-berry-800 shadow-sm">
+                ${gift.day}
+              </span>
+              ${statusBadge}
+            </div>
+            <div class="mt-3 rounded-xl bg-[#fffdf9] px-2.5 py-2 border border-berry-800/25 shadow-md">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-berry-700">
+                ${gift.day} Dic
+              </p>
+              <p class="mt-0.5 text-xs font-bold line-clamp-2 text-pine-950 leading-snug">
+                ${gift.title}
+              </p>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="font-display text-2xl sm:text-3xl font-bold ${
+                unlocked ? 'text-gold-200' : 'text-cream-100/50'
+              }">
+                ${gift.day}
+              </span>
+              ${statusBadge}
+            </div>
+            <div class="mt-3">
+              <p class="text-[11px] uppercase tracking-wider ${
+                unlocked ? 'text-gold-200/85' : 'text-cream-100/45'
+              }">
+                ${gift.day} Dic
+              </p>
+              <p class="mt-0.5 text-xs font-medium line-clamp-2 ${
+                unlocked ? 'text-cream-50' : 'text-cream-100/50'
+              }">
+                ${unlocked ? gift.title : 'Reservado para su día'}
+              </p>
+            </div>
+          `;
+        }
+
+        card.addEventListener('click', () => {
+          if (!unlocked) {
+            openLockedModal(gift.day);
+            return;
+          }
+          state.openedDays.add(gift.day);
+          saveOpenedDays();
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(gift.day);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openGiftModal(dayNumber) {
+      const gift = CALENDAR_GIFTS.find((g) => g.day === dayNumber);
+      if (!gift) return;
+
+      state.activeModalDay = dayNumber;
+
+      document.getElementById('modal-day-badge').textContent = String(gift.day);
+      document.getElementById('modal-date-label').textContent = gift.dateLabel;
+      document.getElementById('modal-day-title').textContent = gift.title;
+      document.getElementById('modal-category-text').textContent = gift.category;
+
+      const categoryIconEl = document.querySelector('#modal-category-pill span:first-child');
+      if (categoryIconEl) categoryIconEl.textContent = gift.icon || '🎁';
+
+      document.getElementById('modal-opened-status').textContent = 'Guardado en tu calendario';
+
+      const quoteBox = document.getElementById('modal-quote-box');
+      if (gift.quote) {
+        document.getElementById('modal-quote-text').textContent = gift.quote;
+        quoteBox.classList.remove('hidden');
+      } else {
+        quoteBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-note-text').textContent = gift.note;
+
+      const memoryBox = document.getElementById('modal-memory-box');
+      const imgWrapper = document.getElementById('modal-image-wrapper');
+      const galleryWrapper = document.getElementById('modal-gallery-wrapper');
+      const imgEl = document.getElementById('modal-memory-image');
+      if (gift.memory) {
+        document.getElementById('modal-memory-caption').textContent = gift.memory.caption || '';
+        document.getElementById('modal-memory-placeholder-note').textContent =
+          gift.memory.placeholderNote || '';
+        if (galleryWrapper) {
+          if (gift.memory.showDay1Gallery) {
+            galleryWrapper.classList.remove('hidden');
+          } else {
+            galleryWrapper.classList.add('hidden');
+          }
+        }
+        if (gift.memory.imageUrl) {
+          imgEl.src = gift.memory.imageUrl;
+          imgEl.onerror = () => {
+            imgWrapper.classList.add('hidden');
+          };
+          imgWrapper.classList.remove('hidden');
+        } else {
+          imgWrapper.classList.add('hidden');
+        }
+        memoryBox.classList.remove('hidden');
+      } else {
+        if (galleryWrapper) galleryWrapper.classList.add('hidden');
+        memoryBox.classList.add('hidden');
+      }
+
+      const songBox = document.getElementById('modal-song-box');
+      if (gift.song) {
+        document.getElementById('modal-song-title').textContent = gift.song.title;
+        document.getElementById('modal-song-note').textContent = gift.song.note;
+        document.getElementById('modal-song-link').href = gift.song.url;
+        songBox.classList.remove('hidden');
+      } else {
+        songBox.classList.add('hidden');
+      }
+
+      const extraBox = document.getElementById('modal-extra-box');
+      if (gift.extra) {
+        document.getElementById('modal-extra-text').textContent = gift.extra;
+        extraBox.classList.remove('hidden');
+      } else {
+        extraBox.classList.add('hidden');
+      }
+
+      const prevBtn = document.getElementById('prev-day-btn');
+      const nextBtn = document.getElementById('next-day-btn');
+      prevBtn.disabled = !(dayNumber > 1 && isDayUnlocked(dayNumber - 1));
+      nextBtn.disabled = !(dayNumber < 31 && isDayUnlocked(dayNumber + 1));
+
+      const modal = document.getElementById('gift-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGiftModal() {
+      stopAmbientChime();
+      const modal = document.getElementById('gift-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.activeModalDay = null;
+    }
+
+    function openLockedModal(dayNumber) {
+      document.getElementById('locked-modal-title').textContent = `Día ${dayNumber} de diciembre`;
+      document.getElementById('locked-modal-message').textContent =
+        `Este regalo para Sahyly está guardado con llave navideña y se abrirá cuando llegue el ${dayNumber} de diciembre.`;
+      const modal = document.getElementById('locked-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLockedModal() {
+      const modal = document.getElementById('locked-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleAmbientChime() {
+      if (isChimePlaying) {
+        stopAmbientChime();
+        return;
+      }
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 698.46];
+        let step = 0;
+
+        const playNote = () => {
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 1.2);
+          step++;
+        };
+
+        playNote();
+        chimeInterval = setInterval(playNote, 680);
+        isChimePlaying = true;
+
+        const btn = document.getElementById('toggle-ambient-chime-btn');
+        const status = document.getElementById('chime-status');
+        if (btn) btn.textContent = '⏸ Pausar melodía';
+        if (status) {
+          status.textContent = 'Sonando melodía navideña suave...';
+          status.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.warn('Audio no disponible:', err);
+      }
+    }
+
+    function stopAmbientChime() {
+      if (chimeInterval) {
+        clearInterval(chimeInterval);
+        chimeInterval = null;
+      }
+      isChimePlaying = false;
+      const btn = document.getElementById('toggle-ambient-chime-btn');
+      const status = document.getElementById('chime-status');
+      if (btn) btn.textContent = '✨ Escuchar melodía suave';
+      if (status) status.classList.add('hidden');
+    }
+
+    function renderStringLights() {
+      const container = document.getElementById('string-lights');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const colors = ['#f7e3a1', '#e2b847', '#9e243c', '#34d399', '#f7e3a1'];
+      const count = Math.max(12, Math.floor(window.innerWidth / 55));
+
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement('span');
+        bulb.className = 'bulb';
+        const color = colors[i % colors.length];
+        bulb.style.backgroundColor = color;
+        bulb.style.boxShadow = `0 0 10px ${color}`;
+        bulb.style.animationDelay = `${(i % 5) * 0.55}s`;
+        container.appendChild(bulb);
+      }
+    }
+
+    let snowflakes = [];
+    let snowAnimationId = null;
+
+    function resizeSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createSnowflakes() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const count = Math.min(180, Math.max(95, Math.floor((canvas.width * canvas.height) / 8500)));
+      snowflakes = Array.from({ length: count }, (_, idx) => {
+        const tier = idx % 10;
+        let r, speedY, opacity, isDetailedFlake;
+
+        if (tier === 0 || tier === 1) {
+          r = Math.random() * 2.8 + 4.2;
+          speedY = Math.random() * 0.85 + 0.55;
+          opacity = Math.random() * 0.3 + 0.55;
+          isDetailedFlake = true;
+        } else if (tier <= 4) {
+          r = Math.random() * 1.6 + 2.3;
+          speedY = Math.random() * 0.75 + 0.4;
+          opacity = Math.random() * 0.35 + 0.4;
+          isDetailedFlake = false;
+        } else {
+          r = Math.random() * 1.1 + 0.8;
+          speedY = Math.random() * 0.55 + 0.22;
+          opacity = Math.random() * 0.35 + 0.22;
+          isDetailedFlake = false;
+        }
+
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r,
+          speedY,
+          swayAmp: Math.random() * 0.6 + 0.15,
+          swayOffset: Math.random() * Math.PI * 2,
+          opacity,
+          isDetailedFlake,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.02,
+        };
+      });
+    }
+
+    function updateSnowToggleUI() {
+      const canvas = document.getElementById('snow-canvas');
+      const label = document.getElementById('snow-label');
+      if (canvas) {
+        canvas.style.opacity = state.snowEnabled ? '1' : '0';
+      }
+      if (label) {
+        label.textContent = state.snowEnabled ? 'Nieve: Activa' : 'Nieve: Pausada';
+      }
+    }
+
+    function animateSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (state.snowEnabled) {
+        for (const flake of snowflakes) {
+          flake.y += flake.speedY;
+          flake.swayOffset += 0.015;
+          flake.x += Math.sin(flake.swayOffset) * flake.swayAmp;
+          flake.angle += flake.spin;
+
+          if (flake.y > canvas.height + 10) {
+            flake.y = -10;
+            flake.x = Math.random() * canvas.width;
+          }
+          if (flake.x > canvas.width + 10) flake.x = -10;
+          if (flake.x < -10) flake.x = canvas.width + 10;
+
+          if (flake.isDetailedFlake) {
+            ctx.save();
+            ctx.translate(flake.x, flake.y);
+            ctx.rotate(flake.angle);
+            ctx.strokeStyle = `rgba(253, 250, 243, ${flake.opacity})`;
+            ctx.lineWidth = 1.25;
+            ctx.lineCap = 'round';
+            for (let arm = 0; arm < 3; arm++) {
+              ctx.rotate(Math.PI / 3);
+              ctx.beginPath();
+              ctx.moveTo(-flake.r, 0);
+              ctx.lineTo(flake.r, 0);
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, flake.r * 0.32, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 250, 243, ${Math.min(1, flake.opacity + 0.15)})`;
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 250, 243, ${flake.opacity})`;
+            ctx.fill();
+          }
+        }
+      }
+
+      snowAnimationId = requestAnimationFrame(animateSnow);
+    }
+
+    function bindEvents() {
+      document.getElementById('toggle-snow-btn').addEventListener('click', () => {
+        state.snowEnabled = !state.snowEnabled;
+        savePreferences();
+        updateSnowToggleUI();
+      });
+
+      document.getElementById('close-gift-modal').addEventListener('click', closeGiftModal);
+      document.getElementById('done-gift-btn').addEventListener('click', closeGiftModal);
+      document.getElementById('gift-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'gift-modal') closeGiftModal();
+      });
+
+      document.getElementById('prev-day-btn').addEventListener('click', () => {
+        if (state.activeModalDay && state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) {
+          const nextD = state.activeModalDay - 1;
+          state.openedDays.add(nextD);
+          saveOpenedDays();
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(nextD);
+        }
+      });
+
+      document.getElementById('next-day-btn').addEventListener('click', () => {
+        if (state.activeModalDay && state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) {
+          const nextD = state.activeModalDay + 1;
+          state.openedDays.add(nextD);
+          saveOpenedDays();
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(nextD);
+        }
+      });
+
+      document.getElementById('toggle-ambient-chime-btn').addEventListener('click', toggleAmbientChime);
+
+      document.getElementById('close-locked-modal').addEventListener('click', closeLockedModal);
+      document.getElementById('locked-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'locked-modal') closeLockedModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeGiftModal();
+          closeLockedModal();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        renderStringLights();
+        resizeSnowCanvas();
+        createSnowflakes();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderStringLights();
+      resizeSnowCanvas();
+      createSnowflakes();
+      updateSnowToggleUI();
+      updateProgressHeader();
+      renderCalendarGrid();
+      bindEvents();
+      animateSnow();
+    });
+  </script>
+</body>
+</html>
