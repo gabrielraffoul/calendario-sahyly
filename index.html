@@ -620,45 +620,29 @@
           <p id="modal-memory-placeholder-note" class="text-xs text-cream-200/85 leading-relaxed"></p>
         </div>
 
-        <!-- Reproductor / Enlace de canción ("Enchanted" de Taylor Swift en el Día 1) -->
+        <!-- Canción sorpresa del día con Código de Spotify en rectángulo sin bordes -->
         <div
           id="modal-song-box"
-          class="hidden bg-gradient-to-r from-berry-900/80 to-pine-900/90 border border-gold-300/30 rounded-2xl p-4 sm:p-5"
+          class="hidden bg-gradient-to-r from-berry-900/80 to-pine-900/90 border border-gold-300/30 rounded-2xl p-4 sm:p-5 space-y-4"
         >
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <p class="text-xs uppercase tracking-wider text-gold-300 font-semibold">
-                🎵 Canción del día
-              </p>
-              <h3 id="modal-song-title" class="font-display text-lg font-semibold text-cream-50">
-                Enchanted — Taylor Swift
-              </h3>
-              <p id="modal-song-note" class="text-xs sm:text-sm text-cream-200/80">
-                Dale clic para escuchar o abrir en tu plataforma favorita.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                id="toggle-ambient-chime-btn"
-                type="button"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-pine-950 transition cursor-pointer shadow"
-              >
-                ✨ Escuchar melodía suave
-              </button>
-              <a
-                id="modal-song-link"
-                href="https://www.youtube.com/results?search_query=Taylor+Swift+Enchanted"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-pine-950/70 hover:bg-pine-950 text-gold-200 border border-gold-300/35 transition inline-flex items-center gap-1"
-              >
-                <span>Abrir canción</span>
-                <span>↗</span>
-              </a>
-            </div>
+          <div class="space-y-1.5">
+            <p class="text-xs uppercase tracking-wider text-gold-300 font-semibold">
+              🎵 Canción sorpresa del día
+            </p>
+            <p id="modal-song-note" class="text-xs sm:text-sm text-cream-100/90 leading-relaxed">
+              Escanea este código en Spotify para descubrir la canción de hoy.
+            </p>
           </div>
-          <p id="chime-status" class="mt-2.5 text-xs text-gold-200/80 hidden"></p>
+
+          <!-- Rectángulo limpio sin bordes para el código de Spotify -->
+          <div id="modal-song-code-wrapper" class="hidden w-full bg-black px-5 py-3 flex items-center justify-center">
+            <img
+              id="modal-song-code-img"
+              src=""
+              alt="Código de Spotify para escanear"
+              class="w-full max-w-xs h-auto object-contain block"
+            />
+          </div>
         </div>
 
         <!-- Pequeño reto o detalle extra opcional -->
@@ -763,9 +747,8 @@
             'Desde ese primer "Se me cayó el wifi / hOlaaaAaaAa" hasta las flores y Link que nos compartimos al principio: pequeños pedacitos de cómo empezó todo, a hoy día, como compartimos las fotos de southpark',
         },
         song: {
-          title: 'Enchanted — Taylor Swift',
-          note: 'Estuve investigando canciones de Taylor, y escuchando esta sentí así de especial haber coincidido contigo aquel día en Valorant.',
-          url: 'https://www.youtube.com/results?search_query=Taylor+Swift+Enchanted',
+          note: 'Eligiendo la cancion para hoy me encontré con esta, se que es un poco cursi mencionarlo pero me hizo recordar cuando te conoci lo divertida, graciosa y extrovertida que eras me hizo sentir el clic por querer conocerte',
+          codeImage: 'codigo_cancion_1.png',
         },
         extra:
           'Cada día de diciembre desbloqueará una puerta nueva en este calendario. Vuelve mañana para descubrir el Día 2.',
@@ -797,10 +780,6 @@
       snowEnabled: true,
       activeModalDay: null,
     };
-
-    let audioCtx = null;
-    let chimeInterval = null;
-    let isChimePlaying = false;
 
     function loadState() {
       try {
@@ -1046,12 +1025,22 @@
       }
 
       const songBox = document.getElementById('modal-song-box');
+      const songCodeWrapper = document.getElementById('modal-song-code-wrapper');
+      const songCodeImg = document.getElementById('modal-song-code-img');
       if (gift.song) {
-        document.getElementById('modal-song-title').textContent = gift.song.title;
-        document.getElementById('modal-song-note').textContent = gift.song.note;
-        document.getElementById('modal-song-link').href = gift.song.url;
+        document.getElementById('modal-song-note').textContent = gift.song.note || '';
+        if (gift.song.codeImage) {
+          songCodeImg.src = gift.song.codeImage;
+          songCodeImg.onerror = () => {
+            songCodeWrapper.classList.add('hidden');
+          };
+          songCodeWrapper.classList.remove('hidden');
+        } else {
+          songCodeWrapper.classList.add('hidden');
+        }
         songBox.classList.remove('hidden');
       } else {
+        if (songCodeWrapper) songCodeWrapper.classList.add('hidden');
         songBox.classList.add('hidden');
       }
 
@@ -1074,7 +1063,6 @@
     }
 
     function closeGiftModal() {
-      stopAmbientChime();
       const modal = document.getElementById('gift-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -1094,74 +1082,6 @@
       const modal = document.getElementById('locked-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
-
-    function toggleAmbientChime() {
-      if (isChimePlaying) {
-        stopAmbientChime();
-        return;
-      }
-
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 698.46];
-        let step = 0;
-
-        const playNote = () => {
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(notes[step % notes.length], now);
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + 1.2);
-          step++;
-        };
-
-        playNote();
-        chimeInterval = setInterval(playNote, 680);
-        isChimePlaying = true;
-
-        const btn = document.getElementById('toggle-ambient-chime-btn');
-        const status = document.getElementById('chime-status');
-        if (btn) btn.textContent = '⏸ Pausar melodía';
-        if (status) {
-          status.textContent = 'Sonando melodía navideña suave...';
-          status.classList.remove('hidden');
-        }
-      } catch (err) {
-        console.warn('Audio no disponible:', err);
-      }
-    }
-
-    function stopAmbientChime() {
-      if (chimeInterval) {
-        clearInterval(chimeInterval);
-        chimeInterval = null;
-      }
-      isChimePlaying = false;
-      const btn = document.getElementById('toggle-ambient-chime-btn');
-      const status = document.getElementById('chime-status');
-      if (btn) btn.textContent = '✨ Escuchar melodía suave';
-      if (status) status.classList.add('hidden');
     }
 
     function renderStringLights() {
@@ -1330,8 +1250,6 @@
           openGiftModal(nextD);
         }
       });
-
-      document.getElementById('toggle-ambient-chime-btn').addEventListener('click', toggleAmbientChime);
 
       document.getElementById('close-locked-modal').addEventListener('click', closeLockedModal);
       document.getElementById('locked-modal').addEventListener('click', (e) => {
