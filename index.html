@@ -792,8 +792,8 @@
         icon: '🌷',
         quote: '',
         note:
-          'Recuerdo el día en que viste este detalle y llegaste tú, orgullosa y amante del color rosa, pidiéndome que hiciera estos tulipanes especialmente para ti, pero en tu color favorito: el rosado.\n\n' +
-          'No podía dejar pasar este calendario sin cumplirte ese deseo. Aquí tienes tus tulipanes rosados, hechos desde cero con código para una mujer tan luminosa y única como tú.',
+          'Recuerdo que cuando le hice este regalo a Michele tú las viste y, amante del color rosa, me pediste que te hiciera unas a ti pero rosadas, que tú sí las ibas a ver y guardar con cariño.\n\n' +
+          'No podía dejar pasar este calendario sin cumplirte ese deseo. Aquí tienes tus tulipanes rosados, hechos desde cero con código, para ti señorita, ¡tqm!',
         embed: {
           title: '🌷 Tus tulipanes rosas interactivos',
           url: 'https://sahy-love--gaboraf.replit.app',
@@ -809,8 +809,23 @@
         extra:
           'Guarda el enlace de tus tulipanes cuando quieras volver a dibujarlos; siempre serán tuyos.',
       },
-      ...Array.from({ length: 29 }, (_, idx) => {
-        const dayNum = idx + 3;
+      {
+        day: 3,
+        dateLabel: '3 de diciembre · Sorpresa en Steam',
+        title: 'Revisa Steam 🎮',
+        category: 'Regalo en Steam',
+        icon: '🎮',
+        quote: '',
+        note:
+          'Hoy no hay mucho especial por aquí, solamente: ¡revisa Steam, que lo disfrutes!\n\n' +
+          'Como es de saber que me gustaba chismear tu lista de deseos, pues tienes otro juego de la lista para que algún día que te sientas estresada o agobiada tengas muchas opciones para relajarte.',
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 28 }, (_, idx) => {
+        const dayNum = idx + 4;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
