@@ -752,6 +752,7 @@
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
       overrideDateISO: null,
+      web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
     const CALENDAR_GIFTS = [
@@ -828,17 +829,29 @@
 
     const STORAGE_KEYS = {
       openedDays: 'sahily_advent_2026_opened_days',
+      notifiedDays: 'sahily_advent_2026_notified_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
+      isCreatorDevice: 'sahily_advent_2026_is_creator',
     };
 
     let state = {
       openedDays: new Set(),
+      notifiedDays: new Set(),
       snowEnabled: true,
+      isCreatorDevice: false,
       activeModalDay: null,
     };
 
     function loadState() {
       try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1') {
+          localStorage.setItem(STORAGE_KEYS.isCreatorDevice, 'true');
+        } else if (params.get('admin') === '0') {
+          localStorage.removeItem(STORAGE_KEYS.isCreatorDevice);
+        }
+        state.isCreatorDevice = localStorage.getItem(STORAGE_KEYS.isCreatorDevice) === 'true';
+
         const savedOpened = localStorage.getItem(STORAGE_KEYS.openedDays);
         if (savedOpened) {
           const parsed = JSON.parse(savedOpened);
@@ -846,6 +859,15 @@
             state.openedDays = new Set(parsed.map(Number));
           }
         }
+
+        const savedNotified = localStorage.getItem(STORAGE_KEYS.notifiedDays);
+        if (savedNotified) {
+          const parsedNotif = JSON.parse(savedNotified);
+          if (Array.isArray(parsedNotif)) {
+            state.notifiedDays = new Set(parsedNotif.map(Number));
+          }
+        }
+
         const savedSnow = localStorage.getItem(STORAGE_KEYS.snowEnabled);
         if (savedSnow !== null) {
           state.snowEnabled = savedSnow === 'true';
@@ -863,11 +885,57 @@
       }
     }
 
+    function saveNotifiedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.notifiedDays, JSON.stringify([...state.notifiedDays]));
+      } catch (err) {
+        console.warn('No se pudo guardar notificaciones en localStorage:', err);
+      }
+    }
+
     function savePreferences() {
       try {
         localStorage.setItem(STORAGE_KEYS.snowEnabled, String(state.snowEnabled));
       } catch (err) {
         console.warn('No se pudieron guardar preferencias:', err);
+      }
+    }
+
+    async function notifyDayOpenedSilently(gift) {
+      if (!CONFIG.web3FormsAccessKey) return;
+      if (state.isCreatorDevice) return;
+      if (state.notifiedDays.has(gift.day)) return;
+
+      state.notifiedDays.add(gift.day);
+      saveNotifiedDays();
+
+      const now = new Date();
+      const formattedTime = now.toLocaleString('es-VE', {
+        dateStyle: 'full',
+        timeStyle: 'medium',
+      });
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      const deviceType = isMobile ? 'Teléfono / Tablet' : 'Computadora';
+
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: CONFIG.web3FormsAccessKey,
+            subject: `🎄 Sahyly abrió el Día ${gift.day}: ${gift.title}`,
+            from_name: 'Calendario de Adviento · Sahyly',
+            mensaje: `Sahyly acaba de abrir el Día ${gift.day} ("${gift.title}") de su calendario de adviento.`,
+            dia_abierto: `Día ${gift.day} de diciembre`,
+            fecha_y_hora: formattedTime,
+            dispositivo: deviceType,
+          }),
+        });
+      } catch (_) {
+        // Silencioso para no interrumpir la experiencia si no hay conexión
       }
     }
 
@@ -1015,6 +1083,7 @@
           }
           state.openedDays.add(gift.day);
           saveOpenedDays();
+          notifyDayOpenedSilently(gift);
           updateProgressHeader();
           renderCalendarGrid();
           openGiftModal(gift.day);
@@ -1308,8 +1377,10 @@
       document.getElementById('prev-day-btn').addEventListener('click', () => {
         if (state.activeModalDay && state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) {
           const nextD = state.activeModalDay - 1;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
           state.openedDays.add(nextD);
           saveOpenedDays();
+          if (gift) notifyDayOpenedSilently(gift);
           updateProgressHeader();
           renderCalendarGrid();
           openGiftModal(nextD);
@@ -1319,8 +1390,10 @@
       document.getElementById('next-day-btn').addEventListener('click', () => {
         if (state.activeModalDay && state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) {
           const nextD = state.activeModalDay + 1;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
           state.openedDays.add(nextD);
           saveOpenedDays();
+          if (gift) notifyDayOpenedSilently(gift);
           updateProgressHeader();
           renderCalendarGrid();
           openGiftModal(nextD);
