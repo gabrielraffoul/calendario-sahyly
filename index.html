@@ -889,8 +889,24 @@
         song: null,
         extra: '',
       },
-      ...Array.from({ length: 27 }, (_, idx) => {
-        const dayNum = idx + 5;
+      {
+        day: 5,
+        dateLabel: '5 de diciembre · Un envío especial hasta Puerto Rico',
+        title: 'Para la chica que conocí como Mimikyu 👻💛',
+        category: 'Sorpresa física · Envío a casa',
+        icon: '📦',
+        quote: 'Desde aquel primer día en que te conocí con el nombre de Mimikyu...',
+        note:
+          'Cuando te conocí tenías puesto el nombre de Mimikyu, y eso me encantó porque recuerdo que te comente que era un pokemon muy cool para mi.\n\n' +
+          'Por eso hoy quiero contarte que tengo algo conmigo que enviar a tu casa relacionado con mimikyu, y queria proponerte que me escribas si quieres saber que es!',
+        embed: null,
+        memory: null,
+        song: null,
+        extra:
+          'Mantente pendiente al día siguiente para más regalos ✨',
+      },
+      ...Array.from({ length: 26 }, (_, idx) => {
+        const dayNum = idx + 6;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
