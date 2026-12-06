@@ -604,6 +604,79 @@
           </p>
         </div>
 
+        <!-- Mini-juego interactivo del Día 6: Esquiva los Creepers! con Kirby cuadrado -->
+        <div
+          id="modal-minigame-box"
+          class="hidden bg-gradient-to-b from-[#122920] to-[#0b1914] border border-emerald-400/35 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-inner select-none"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-300/20 pb-2.5">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-gold-300 font-semibold">
+                🎮 Mini-Reto
+              </span>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-cream-50">
+                Esquiva los Creepers!
+              </h3>
+            </div>
+
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <div class="px-2.5 py-1 rounded-xl bg-pine-950/90 border border-emerald-400/30 text-emerald-300">
+                Puntos: <span id="mg-score-display" class="font-bold text-white">0</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-pine-950/90 border border-gold-300/35 text-gold-200">
+                Récord: <span id="mg-best-display" class="font-bold text-white">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="mg-canvas-container"
+            class="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden border-2 border-emerald-500/35 bg-[#091510] shadow-inner"
+          >
+            <canvas id="mg-game-canvas" class="block w-full h-full touch-none cursor-grab active:cursor-grabbing"></canvas>
+
+            <div
+              id="mg-game-overlay"
+              class="absolute inset-0 bg-[#0b1914]/88 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center transition-opacity duration-200"
+            >
+              <div id="mg-overlay-icon" class="text-3xl mb-1.5">🟩</div>
+              <h4 id="mg-overlay-title" class="font-display text-lg sm:text-xl font-bold text-cream-50">
+                ¿Lista para esquivar Creepers?
+              </h4>
+              <p id="mg-overlay-subtitle" class="mt-1 text-xs sm:text-sm text-cream-200/85 max-w-sm leading-relaxed">
+                Muévete de izquierda a derecha para esquivar los Creepers y atrapa los <strong class="text-cyan-300">Diamantes</strong> para sumar puntos extra.
+              </p>
+              <button
+                id="mg-start-btn"
+                type="button"
+                class="mt-3.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-pine-950 shadow-lg transition transform active:scale-95 cursor-pointer"
+              >
+                ▶ Jugar ahora
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 pt-0.5">
+            <button
+              id="mg-btn-left"
+              type="button"
+              class="flex-1 py-2 rounded-xl bg-pine-800 hover:bg-pine-700 active:bg-emerald-600/40 border border-gold-300/25 text-xs sm:text-sm font-bold text-cream-50 transition cursor-pointer"
+            >
+              ◀ Izquierda
+            </button>
+            <span class="hidden sm:inline text-[11px] text-cream-200/65 text-center px-2">
+              Usa ◀ ▶, A / D o arrastra el dedo
+            </span>
+            <button
+              id="mg-btn-right"
+              type="button"
+              class="flex-1 py-2 rounded-xl bg-pine-800 hover:bg-pine-700 active:bg-emerald-600/40 border border-gold-300/25 text-xs sm:text-sm font-bold text-cream-50 transition cursor-pointer"
+            >
+              Derecha ▶
+            </button>
+          </div>
+        </div>
+
         <!-- Espacio de recuerdo / captura / detalle visual opcional -->
         <div
           id="modal-memory-box"
@@ -905,8 +978,23 @@
         extra:
           'Mantente pendiente al día siguiente para más regalos ✨',
       },
-      ...Array.from({ length: 26 }, (_, idx) => {
-        const dayNum = idx + 6;
+      {
+        day: 6,
+        dateLabel: '6 de diciembre · Mini-Reto hecho para ti',
+        title: 'Esquiva los Creepers! 🎮',
+        category: 'Mini-juego · Para Sahyly',
+        icon: '🎮',
+        quote: '',
+        note:
+          'El primer regalo que me diste fue un motor para hacer juegos, y quería demostrarte que no lo desaproveché, ¡espero lo disfrutes!',
+        hasMiniGame: true,
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 25 }, (_, idx) => {
+        const dayNum = idx + 7;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1300,6 +1388,18 @@
       // Cupón especial interactivo
       updateCouponUI(gift);
 
+      // Mini-juego interactivo (Día 6)
+      const miniGameBox = document.getElementById('modal-minigame-box');
+      if (miniGameBox) {
+        if (gift.hasMiniGame) {
+          miniGameBox.classList.remove('hidden');
+          requestAnimationFrame(() => initCreeperMiniGame());
+        } else {
+          stopCreeperMiniGame();
+          miniGameBox.classList.add('hidden');
+        }
+      }
+
       // Vista previa interactiva embebida (Replit, etc.)
       const embedBox = document.getElementById('modal-embed-box');
       const embedIframe = document.getElementById('modal-embed-iframe');
@@ -1387,12 +1487,490 @@
     }
 
     function closeGiftModal() {
+      stopCreeperMiniGame();
       const modal = document.getElementById('gift-modal');
       const embedIframe = document.getElementById('modal-embed-iframe');
       if (embedIframe) embedIframe.src = '';
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.activeModalDay = null;
+    }
+
+    /**
+     * ======================================================================
+     * MINI-JUEGO DEL DÍA 6: ESQUIVA LOS CREEPERS! (CON KIRBY CUADRADO)
+     * ======================================================================
+     */
+    const mgState = {
+      initialized: false,
+      running: false,
+      rafId: null,
+      score: 0,
+      bestScore: Number(localStorage.getItem('sahily_creeper_best') || 0),
+      speedMultiplier: 1,
+      spawnTimer: 0,
+      entities: [],
+      particles: [],
+      keys: { left: false, right: false },
+      player: { x: 0, y: 0, size: 34, speed: 6.2 },
+      lastTime: 0,
+      audioCtx: null,
+    };
+
+    function playMgBeep(type) {
+      try {
+        if (!mgState.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) mgState.audioCtx = new AC();
+        }
+        if (!mgState.audioCtx) return;
+        if (mgState.audioCtx.state === 'suspended') mgState.audioCtx.resume();
+
+        const now = mgState.audioCtx.currentTime;
+        const osc = mgState.audioCtx.createOscillator();
+        const gain = mgState.audioCtx.createGain();
+
+        if (type === 'gem') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(mgState.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'boom') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.35);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain);
+          gain.connect(mgState.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      } catch (_) {}
+    }
+
+    function resizeMgCanvas() {
+      const container = document.getElementById('mg-canvas-container');
+      const canvas = document.getElementById('mg-game-canvas');
+      if (!container || !canvas) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      mgState.player.y = canvas.height - mgState.player.size - 16;
+      if (!mgState.running) {
+        mgState.player.x = canvas.width / 2 - mgState.player.size / 2;
+      } else {
+        mgState.player.x = Math.max(8, Math.min(canvas.width - mgState.player.size - 8, mgState.player.x));
+      }
+      drawMgScene();
+    }
+
+    function drawMgCreeper(ctx, x, y, size, flash) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = flash ? '#ffffff' : '#22c55e';
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, size, size);
+
+      if (!flash) {
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(size * 0.12, size * 0.12, size * 0.2, size * 0.2);
+        ctx.fillRect(size * 0.68, size * 0.65, size * 0.2, size * 0.2);
+      }
+
+      ctx.fillStyle = '#091510';
+      const u = size / 8;
+      ctx.fillRect(u * 1.5, u * 2, u * 1.8, u * 1.8);
+      ctx.fillRect(u * 4.7, u * 2, u * 1.8, u * 1.8);
+      ctx.fillRect(u * 3.2, u * 3.8, u * 1.6, u * 1.4);
+      ctx.fillRect(u * 2.2, u * 4.8, u * 3.6, u * 1.4);
+      ctx.fillRect(u * 2.2, u * 6.0, u * 1.1, u * 1.2);
+      ctx.fillRect(u * 4.7, u * 6.0, u * 1.1, u * 1.2);
+      ctx.restore();
+    }
+
+    function drawMgPlayer(ctx, p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      const bodyX = 2;
+      const bodyY = 6;
+      const bodyW = p.size - 4;
+      const bodyH = p.size - 9;
+
+      ctx.fillStyle = '#e11d48';
+      ctx.strokeStyle = '#881337';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bodyX + 1, bodyY + bodyH - 1, 9, 5);
+      ctx.strokeRect(bodyX + 1, bodyY + bodyH - 1, 9, 5);
+      ctx.fillRect(bodyX + bodyW - 10, bodyY + bodyH - 1, 9, 5);
+      ctx.strokeRect(bodyX + bodyW - 10, bodyY + bodyH - 1, 9, 5);
+
+      ctx.fillStyle = '#f9a8d4';
+      ctx.strokeStyle = '#be185d';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(0, bodyY + 10, 4, 7);
+      ctx.strokeRect(0, bodyY + 10, 4, 7);
+      ctx.fillRect(p.size - 4, bodyY + 10, 4, 7);
+      ctx.strokeRect(p.size - 4, bodyY + 10, 4, 7);
+
+      ctx.fillStyle = '#f9a8d4';
+      ctx.fillRect(bodyX, bodyY, bodyW, bodyH);
+      ctx.strokeStyle = '#be185d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bodyX, bodyY, bodyW, bodyH);
+
+      const leftEyeX = bodyX + 7;
+      const rightEyeX = bodyX + bodyW - 11;
+      const eyeY = bodyY + 6;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(leftEyeX, eyeY, 4, 8);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(leftEyeX, eyeY + 5, 4, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(leftEyeX + 1, eyeY + 1, 2, 3);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(rightEyeX, eyeY, 4, 8);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(rightEyeX, eyeY + 5, 4, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rightEyeX + 1, eyeY + 1, 2, 3);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(bodyX + 3, eyeY + 8, 5, 3);
+      ctx.fillRect(bodyX + bodyW - 8, eyeY + 8, 5, 3);
+
+      ctx.fillStyle = '#9f1239';
+      ctx.fillRect(bodyX + bodyW / 2 - 2, eyeY + 9, 4, 3);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(2, 7);
+      ctx.lineTo(p.size / 2, -6);
+      ctx.lineTo(p.size - 2, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(1, 4, p.size - 2, 4);
+      ctx.beginPath();
+      ctx.arc(p.size / 2 + 4, -6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawMgDiamond(ctx, x, y, size) {
+      ctx.save();
+      ctx.translate(x + size / 2, y + size / 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -size / 2);
+      ctx.lineTo(size / 2, 0);
+      ctx.lineTo(0, size / 2);
+      ctx.lineTo(-size / 2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function spawnMgEntity(canvas) {
+      const isDiamond = Math.random() < 0.22;
+      const size = isDiamond ? 24 : Math.floor(Math.random() * 10) + 28;
+      const x = Math.random() * (canvas.width - size - 16) + 8;
+      const baseSpeed = isDiamond ? 3.2 : (Math.random() * 1.8 + 2.6) * mgState.speedMultiplier;
+
+      mgState.entities.push({
+        type: isDiamond ? 'diamond' : 'creeper',
+        x,
+        y: -size,
+        size,
+        speed: baseSpeed,
+      });
+    }
+
+    function createMgExplosion(x, y, color) {
+      for (let i = 0; i < 22; i++) {
+        mgState.particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          size: Math.random() * 6 + 3,
+          color,
+          life: 1,
+        });
+      }
+    }
+
+    function startMgGame() {
+      const canvas = document.getElementById('mg-game-canvas');
+      const scoreEl = document.getElementById('mg-score-display');
+      const overlay = document.getElementById('mg-game-overlay');
+      if (!canvas) return;
+
+      resizeMgCanvas();
+      mgState.running = true;
+      mgState.score = 0;
+      mgState.speedMultiplier = 1;
+      mgState.spawnTimer = 0;
+      mgState.entities = [];
+      mgState.particles = [];
+      mgState.player.x = canvas.width / 2 - mgState.player.size / 2;
+      if (scoreEl) scoreEl.textContent = '0';
+      if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
+      mgState.lastTime = performance.now();
+      if (mgState.rafId) cancelAnimationFrame(mgState.rafId);
+      mgState.rafId = requestAnimationFrame(mgGameLoop);
+    }
+
+    function endMgGame() {
+      mgState.running = false;
+      playMgBeep('boom');
+      createMgExplosion(
+        mgState.player.x + mgState.player.size / 2,
+        mgState.player.y + mgState.player.size / 2,
+        '#4ade80'
+      );
+
+      if (mgState.score > mgState.bestScore) {
+        mgState.bestScore = mgState.score;
+        localStorage.setItem('sahily_creeper_best', String(mgState.bestScore));
+        const bestEl = document.getElementById('mg-best-display');
+        if (bestEl) bestEl.textContent = mgState.bestScore;
+      }
+
+      let reaction = 'Buen intento!';
+      if (mgState.score >= 300) {
+        reaction = 'Que buena eres!';
+      } else if (mgState.score >= 150) {
+        reaction = 'Nada mal!';
+      }
+
+      const overlay = document.getElementById('mg-game-overlay');
+      const icon = document.getElementById('mg-overlay-icon');
+      const title = document.getElementById('mg-overlay-title');
+      const sub = document.getElementById('mg-overlay-subtitle');
+      const btn = document.getElementById('mg-start-btn');
+
+      if (icon) icon.textContent = '💥';
+      if (title) title.textContent = `Te explotó un Creeper! · ${mgState.score} pts`;
+      if (sub) sub.textContent = reaction;
+      if (btn) btn.textContent = '↻ Volver a intentar';
+      if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function updateMg(dt) {
+      const canvas = document.getElementById('mg-game-canvas');
+      const scoreEl = document.getElementById('mg-score-display');
+      if (!canvas) return;
+
+      const p = mgState.player;
+      if (mgState.keys.left) p.x -= p.speed;
+      if (mgState.keys.right) p.x += p.speed;
+      p.x = Math.max(6, Math.min(canvas.width - p.size - 6, p.x));
+
+      mgState.speedMultiplier = 1 + mgState.score / 320;
+      mgState.spawnTimer += dt;
+      const spawnInterval = Math.max(320, 780 - mgState.score * 1.4);
+
+      if (mgState.spawnTimer >= spawnInterval) {
+        spawnMgEntity(canvas);
+        mgState.spawnTimer = 0;
+      }
+
+      for (let i = mgState.entities.length - 1; i >= 0; i--) {
+        const ent = mgState.entities[i];
+        ent.y += ent.speed;
+
+        const pad = 4;
+        const hit =
+          p.x + pad < ent.x + ent.size - pad &&
+          p.x + p.size - pad > ent.x + pad &&
+          p.y + pad < ent.y + ent.size - pad &&
+          p.y + p.size - pad > ent.y + pad;
+
+        if (hit) {
+          if (ent.type === 'diamond') {
+            mgState.score += 25;
+            if (scoreEl) scoreEl.textContent = mgState.score;
+            playMgBeep('gem');
+            createMgExplosion(ent.x + ent.size / 2, ent.y + ent.size / 2, '#38bdf8');
+            mgState.entities.splice(i, 1);
+            continue;
+          } else {
+            endMgGame();
+            return;
+          }
+        }
+
+        if (ent.y > canvas.height + 10) {
+          if (ent.type === 'creeper') {
+            mgState.score += 10;
+            if (scoreEl) scoreEl.textContent = mgState.score;
+          }
+          mgState.entities.splice(i, 1);
+        }
+      }
+
+      for (let i = mgState.particles.length - 1; i >= 0; i--) {
+        const pt = mgState.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.035;
+        if (pt.life <= 0) mgState.particles.splice(i, 1);
+      }
+    }
+
+    function drawMgScene() {
+      const canvas = document.getElementById('mg-game-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.06)';
+      ctx.lineWidth = 1;
+      const grid = 32;
+      for (let x = 0; x < canvas.width; x += grid) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += grid) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      const groundH = 14;
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, canvas.height - groundH, canvas.width, 5);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(0, canvas.height - groundH + 5, canvas.width, groundH - 5);
+
+      for (const ent of mgState.entities) {
+        if (ent.type === 'creeper') {
+          const isClose = ent.y > canvas.height * 0.62 && Math.floor(ent.y / 12) % 2 === 0;
+          drawMgCreeper(ctx, ent.x, ent.y, ent.size, isClose);
+        } else {
+          drawMgDiamond(ctx, ent.x, ent.y, ent.size);
+        }
+      }
+
+      drawMgPlayer(ctx, mgState.player);
+
+      for (const pt of mgState.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function mgGameLoop(timestamp) {
+      if (!mgState.running) {
+        drawMgScene();
+        return;
+      }
+      const dt = timestamp - mgState.lastTime;
+      mgState.lastTime = timestamp;
+
+      updateMg(dt);
+      drawMgScene();
+
+      if (mgState.running) {
+        mgState.rafId = requestAnimationFrame(mgGameLoop);
+      }
+    }
+
+    function stopCreeperMiniGame() {
+      mgState.running = false;
+      mgState.keys.left = false;
+      mgState.keys.right = false;
+      if (mgState.rafId) {
+        cancelAnimationFrame(mgState.rafId);
+        mgState.rafId = null;
+      }
+    }
+
+    function initCreeperMiniGame() {
+      const bestEl = document.getElementById('mg-best-display');
+      if (bestEl) bestEl.textContent = mgState.bestScore;
+
+      if (!mgState.initialized) {
+        mgState.initialized = true;
+        const canvas = document.getElementById('mg-game-canvas');
+        const startBtn = document.getElementById('mg-start-btn');
+        const btnLeft = document.getElementById('mg-btn-left');
+        const btnRight = document.getElementById('mg-btn-right');
+
+        window.addEventListener('keydown', (e) => {
+          if (state.activeModalDay !== 6) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') mgState.keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') mgState.keys.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') mgState.keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') mgState.keys.right = false;
+        });
+
+        const moveToClientX = (clientX) => {
+          if (!mgState.running || !canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          mgState.player.x = Math.max(
+            6,
+            Math.min(canvas.width - mgState.player.size - 6, relX - mgState.player.size / 2)
+          );
+        };
+
+        if (canvas) {
+          canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) moveToClientX(e.touches[0].clientX);
+          }, { passive: true });
+          canvas.addEventListener('mousemove', (e) => {
+            if (e.buttons === 1) moveToClientX(e.clientX);
+          });
+        }
+
+        const bindHold = (btn, dir) => {
+          if (!btn) return;
+          btn.addEventListener('mousedown', () => (mgState.keys[dir] = true));
+          btn.addEventListener('mouseup', () => (mgState.keys[dir] = false));
+          btn.addEventListener('mouseleave', () => (mgState.keys[dir] = false));
+          btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            mgState.keys[dir] = true;
+          }, { passive: false });
+          btn.addEventListener('touchend', () => (mgState.keys[dir] = false));
+        };
+
+        bindHold(btnLeft, 'left');
+        bindHold(btnRight, 'right');
+
+        if (startBtn) startBtn.addEventListener('click', startMgGame);
+        window.addEventListener('resize', () => {
+          if (state.activeModalDay === 6) resizeMgCanvas();
+        });
+      }
+
+      resizeMgCanvas();
     }
 
     function openLockedModal(dayNumber) {
