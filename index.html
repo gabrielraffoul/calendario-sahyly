@@ -867,7 +867,7 @@
     const CONFIG = {
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
-      overrideDateISO: null,
+      overrideDateISO: '2026-12-07',
       web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
@@ -993,8 +993,22 @@
         song: null,
         extra: '',
       },
-      ...Array.from({ length: 25 }, (_, idx) => {
-        const dayNum = idx + 7;
+      {
+        day: 7,
+        dateLabel: '7 de diciembre · Sorpresa',
+        title: 'Sorpresa',
+        category: 'Algo que te debo',
+        icon: '🎁',
+        quote: '',
+        note:
+          'Estuve pocas semanas después que me mencionaste una cosa, hace bastantes meses, que te daba mucha ilusión y emoción escucharlo, intentando al fallo tocarla para ti y sorprenderte, porque al final, algo que me causa mucha emoción es cumplir algo que te gusta y como resultado notar lo feliz que te pones por días si es necesario, seguro te confundirás un poco con lo que te hablo, pero lamentablemente en esta ocasión no pude cumplir al 100% lo que querías, pero sí me aseguré de hacer bien una parte, y quería demostrarte que estoy progresando bastante con esto que seguro sé que te haría bastante ilusión; por eso, escríbeme para mandarte el detalle, ¡tqm!',
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 24 }, (_, idx) => {
+        const dayNum = idx + 8;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
