@@ -520,8 +520,60 @@
         </blockquote>
 
         <!-- Nota / historia del día -->
-        <div class="space-y-3 text-cream-100/90 text-sm sm:text-base leading-relaxed">
+        <div id="modal-note-wrapper" class="space-y-3 text-cream-100/90 text-sm sm:text-base leading-relaxed">
           <p id="modal-note-text" class="whitespace-pre-line"></p>
+        </div>
+
+        <!-- Rasca y Gana interactivo (ej. Día 8 · Bundle navideño de Valorant) -->
+        <div
+          id="modal-scratch-box"
+          class="hidden space-y-3"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-300">
+              ✨ Tarjeta Rasca y Gana
+            </span>
+            <span id="scratch-hint-text" class="text-xs text-cream-200/75">
+              Pasa el dedo o el mouse para raspar
+            </span>
+          </div>
+
+          <div
+            id="scratch-card-container"
+            class="relative w-full h-48 sm:h-52 rounded-2xl overflow-hidden border-2 border-gold-300/60 shadow-xl select-none"
+          >
+            <!-- Premio oculto debajo de la capa dorada -->
+            <div class="absolute inset-0 bg-gradient-to-br from-berry-900 via-berry-800 to-pine-950 p-4 sm:p-5 flex flex-col items-center justify-center text-center">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-gold-400/20 text-gold-200 border border-gold-300/40">
+                🎟️ Cupón Especial de Adviento
+              </span>
+              <h3 id="scratch-prize-title" class="mt-2 font-display text-xl sm:text-2xl font-bold text-cream-50">
+                Bundle navideño de Valorant
+              </h3>
+              <p id="scratch-prize-subtitle" class="mt-1 text-xs text-cream-200/85 max-w-md">
+                Válido cuando salga en la tienda
+              </p>
+
+              <button
+                id="redeem-scratch-coupon-btn"
+                type="button"
+                class="mt-3 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-gold-400 to-gold-300 hover:from-gold-300 hover:to-gold-200 text-pine-950 shadow-md transition cursor-pointer"
+              >
+                🎟️ Canjear cupón ahora
+              </button>
+            </div>
+
+            <!-- Lienzo raspable superior -->
+            <canvas
+              id="scratch-canvas"
+              class="absolute inset-0 w-full h-full touch-none cursor-crosshair transition-opacity duration-500"
+            ></canvas>
+          </div>
+        </div>
+
+        <!-- Nota secundaria debajo del Rasca y Gana (cuando aplica) -->
+        <div id="modal-after-scratch-note-wrapper" class="hidden space-y-3 text-cream-100/90 text-sm sm:text-base leading-relaxed">
+          <p id="modal-after-scratch-note-text" class="whitespace-pre-line"></p>
         </div>
 
         <!-- Cupón canjeable especial (ej. Día 4 · Noche de película navideña) -->
@@ -1007,8 +1059,28 @@
         song: null,
         extra: '',
       },
-      ...Array.from({ length: 24 }, (_, idx) => {
-        const dayNum = idx + 8;
+      {
+        day: 8,
+        dateLabel: '8 de diciembre · Sorpresa adelantada',
+        title: 'Rasca y Gana Navideño 🎟️',
+        category: 'Cupón Rasca y Gana · Para Sahyly',
+        icon: '✨',
+        quote: '',
+        note: '',
+        scratchCard: {
+          code: '#VALORANT-NAVIDAD-08',
+          title: 'Bundle navideño de Valorant',
+          subtitle: 'Válido cuando salga en la tienda',
+          afterNote:
+            'El año pasado no pudiste tener el bundle navideño de Valorant que te encantó por diversos motivos; intentemos que este año sea diferente. Este regalo iba a estar reservado hasta su día, pero lo adelanto ya que lo que te quería dar hoy, el día 8, no pude pagarlo por problemas con el banco, así que te dejo este cupón para que cuando salga el bundle navideño de Valorant, si te llega a gustar, ¡puedas canjearlo y pedírmelo como regalo!',
+        },
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 23 }, (_, idx) => {
+        const dayNum = idx + 9;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1029,6 +1101,7 @@
       openedDays: 'sahily_advent_2026_opened_days',
       notifiedDays: 'sahily_advent_2026_notified_days',
       redeemedCoupons: 'sahily_advent_2026_redeemed_coupons',
+      scratchedDays: 'sahily_advent_2026_scratched_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
       isCreatorDevice: 'sahily_advent_2026_is_creator',
     };
@@ -1037,6 +1110,7 @@
       openedDays: new Set(),
       notifiedDays: new Set(),
       redeemedCoupons: new Set(),
+      scratchedDays: new Set(),
       snowEnabled: true,
       isCreatorDevice: false,
       activeModalDay: null,
@@ -1076,6 +1150,14 @@
           }
         }
 
+        const savedScratched = localStorage.getItem(STORAGE_KEYS.scratchedDays);
+        if (savedScratched) {
+          const parsedScratched = JSON.parse(savedScratched);
+          if (Array.isArray(parsedScratched)) {
+            state.scratchedDays = new Set(parsedScratched.map(Number));
+          }
+        }
+
         const savedSnow = localStorage.getItem(STORAGE_KEYS.snowEnabled);
         if (savedSnow !== null) {
           state.snowEnabled = savedSnow === 'true';
@@ -1106,6 +1188,14 @@
         localStorage.setItem(STORAGE_KEYS.redeemedCoupons, JSON.stringify([...state.redeemedCoupons]));
       } catch (err) {
         console.warn('No se pudo guardar cupones en localStorage:', err);
+      }
+    }
+
+    function saveScratchedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.scratchedDays, JSON.stringify([...state.scratchedDays]));
+      } catch (err) {
+        console.warn('No se pudo guardar rasca y gana en localStorage:', err);
       }
     }
 
@@ -1176,14 +1266,190 @@
             access_key: CONFIG.web3FormsAccessKey,
             subject: `🎟️ ¡Sahyly canjeó el cupón del Día ${gift.day}!`,
             from_name: 'Calendario de Adviento · Sahyly',
-            mensaje: `Sahyly presionó "Canjear cupón" en el Día ${gift.day} ("${gift.coupon?.title || gift.title}").`,
-            cupon: gift.coupon?.code || `Día ${gift.day}`,
+            mensaje: `Sahyly presionó "Canjear cupón" en el Día ${gift.day} ("${gift.coupon?.title || gift.scratchCard?.title || gift.title}").`,
+            cupon: gift.coupon?.code || gift.scratchCard?.code || `Día ${gift.day}`,
             fecha_y_hora: formattedTime,
           }),
         });
       } catch (_) {
         // Silencioso
       }
+    }
+
+    function updateScratchCardUI(gift) {
+      const scratchBox = document.getElementById('modal-scratch-box');
+      const afterNoteWrapper = document.getElementById('modal-after-scratch-note-wrapper');
+      const afterNoteText = document.getElementById('modal-after-scratch-note-text');
+      const redeemBtn = document.getElementById('redeem-scratch-coupon-btn');
+      const hintText = document.getElementById('scratch-hint-text');
+      const canvas = document.getElementById('scratch-canvas');
+
+      if (!scratchBox || !canvas) return;
+
+      if (!gift || !gift.scratchCard) {
+        scratchBox.classList.add('hidden');
+        if (afterNoteWrapper) afterNoteWrapper.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('scratch-prize-title').textContent = gift.scratchCard.title || '';
+      document.getElementById('scratch-prize-subtitle').textContent = gift.scratchCard.subtitle || '';
+
+      if (gift.scratchCard.afterNote && afterNoteWrapper && afterNoteText) {
+        afterNoteText.textContent = gift.scratchCard.afterNote;
+        afterNoteWrapper.classList.remove('hidden');
+      } else if (afterNoteWrapper) {
+        afterNoteWrapper.classList.add('hidden');
+      }
+
+      const isRedeemed = state.redeemedCoupons.has(gift.day);
+      if (redeemBtn) {
+        if (isRedeemed) {
+          redeemBtn.textContent = '✓ Cupón canjeado (¡pídemelo cuando salga!)';
+          redeemBtn.className =
+            'mt-3 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-cream-50 border border-emerald-400/40 shadow-sm cursor-default';
+        } else {
+          redeemBtn.textContent = '🎟️ Canjear cupón ahora';
+          redeemBtn.className =
+            'mt-3 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-gold-400 to-gold-300 hover:from-gold-300 hover:to-gold-200 text-pine-950 shadow-md transition cursor-pointer';
+        }
+      }
+
+      scratchBox.classList.remove('hidden');
+
+      const alreadyScratched = state.scratchedDays.has(gift.day) || isRedeemed;
+      if (alreadyScratched) {
+        canvas.classList.add('hidden');
+        if (hintText) hintText.textContent = '¡Premio descubierto! 🎉';
+      } else {
+        canvas.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        if (hintText) hintText.textContent = 'Pasa el dedo o el mouse para raspar';
+        requestAnimationFrame(() => initScratchCanvas(gift.day));
+      }
+    }
+
+    function initScratchCanvas(dayNumber) {
+      const container = document.getElementById('scratch-card-container');
+      const canvas = document.getElementById('scratch-canvas');
+      const hintText = document.getElementById('scratch-hint-text');
+      if (!container || !canvas) return;
+
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Capa raspable dorada con textura navideña
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#c99a2e');
+      grad.addColorStop(0.5, '#eed074');
+      grad.addColorStop(1, '#b8861e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Franjas sutiles diagonales
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 6;
+      for (let i = -canvas.height; i < canvas.width + canvas.height; i += 24) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + canvas.height, canvas.height);
+        ctx.stroke();
+      }
+
+      // Texto guía sobre la cubierta dorada
+      ctx.fillStyle = '#0b1914';
+      ctx.font = 'bold 17px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ Raspa aquí para descubrir tu regalo ✨', canvas.width / 2, canvas.height / 2 - 10);
+
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(11, 25, 20, 0.8)';
+      ctx.fillText('(Desliza tu dedo o cursor sobre la tarjeta)', canvas.width / 2, canvas.height / 2 + 16);
+
+      let isDrawing = false;
+      let strokeCounter = 0;
+      let revealed = false;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - r.left,
+          y: clientY - r.top,
+        };
+      };
+
+      const checkRevealProgress = () => {
+        if (revealed) return;
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let transparentPixels = 0;
+        const step = 32;
+        let sampled = 0;
+        for (let i = 3; i < imgData.length; i += 4 * step) {
+          sampled++;
+          if (imgData[i] < 128) transparentPixels++;
+        }
+        if (sampled > 0 && transparentPixels / sampled > 0.42) {
+          revealed = true;
+          state.scratchedDays.add(dayNumber);
+          saveScratchedDays();
+          if (hintText) hintText.textContent = '¡Premio descubierto! 🎉';
+          canvas.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => canvas.classList.add('hidden'), 500);
+        }
+      };
+
+      const scratchAt = (x, y) => {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        strokeCounter++;
+        if (strokeCounter % 10 === 0) {
+          checkRevealProgress();
+        }
+      };
+
+      canvas.onmousedown = (e) => {
+        isDrawing = true;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      };
+      canvas.onmousemove = (e) => {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      };
+      window.addEventListener('mouseup', () => {
+        if (isDrawing) {
+          isDrawing = false;
+          checkRevealProgress();
+        }
+      });
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      };
+      canvas.ontouchend = () => {
+        isDrawing = false;
+        checkRevealProgress();
+      };
     }
 
     function updateCouponUI(gift) {
@@ -1397,7 +1663,17 @@
         quoteBox.classList.add('hidden');
       }
 
-      document.getElementById('modal-note-text').textContent = gift.note;
+      const noteWrapper = document.getElementById('modal-note-wrapper');
+      if (gift.note) {
+        document.getElementById('modal-note-text').textContent = gift.note;
+        if (noteWrapper) noteWrapper.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-note-text').textContent = '';
+        if (noteWrapper) noteWrapper.classList.add('hidden');
+      }
+
+      // Rasca y Gana interactivo (Día 8)
+      updateScratchCardUI(gift);
 
       // Cupón especial interactivo
       updateCouponUI(gift);
@@ -2156,6 +2432,20 @@
         state.redeemedCoupons.add(gift.day);
         saveRedeemedCoupons();
         updateCouponUI(gift);
+        notifyCouponRedeemedSilently(gift);
+      });
+
+      document.getElementById('redeem-scratch-coupon-btn').addEventListener('click', () => {
+        if (!state.activeModalDay) return;
+        const gift = CALENDAR_GIFTS.find((g) => g.day === state.activeModalDay);
+        if (!gift || !gift.scratchCard) return;
+        if (state.redeemedCoupons.has(gift.day)) return;
+
+        state.redeemedCoupons.add(gift.day);
+        state.scratchedDays.add(gift.day);
+        saveRedeemedCoupons();
+        saveScratchedDays();
+        updateScratchCardUI(gift);
         notifyCouponRedeemedSilently(gift);
       });
 
