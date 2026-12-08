@@ -619,7 +619,7 @@
           </div>
         </div>
 
-        <!-- Vista previa interactiva de web/app embebida (para regalos hechos con código como Replit) -->
+        <!-- Vista previa interactiva de web/app embebida (para regalos hechos con código como Tulipanes) -->
         <div
           id="modal-embed-box"
           class="hidden bg-pine-950/80 border border-pink-300/30 rounded-2xl p-4 space-y-3 shadow-inner"
@@ -964,7 +964,7 @@
           'No podía dejar pasar este calendario sin cumplirte ese deseo. Aquí tienes tus tulipanes rosados, hechos desde cero con código, para ti señorita, ¡tqm!',
         embed: {
           title: '🌷 Tus tulipanes rosas interactivos',
-          url: 'https://sahy-love--gaboraf.replit.app',
+          url: 'tulipanes.html',
           buttonText: 'Abrir en pantalla completa',
           hint: 'Puedes tocar y dibujar tus tulipanes aquí mismo dentro del cuadro, o abrir el enlace en pantalla completa para verlos en grande.',
         },
@@ -1104,6 +1104,7 @@
       scratchedDays: 'sahily_advent_2026_scratched_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
       isCreatorDevice: 'sahily_advent_2026_is_creator',
+      day2TulipFixApplied: 'sahily_advent_2026_day2_tulip_fix_v1',
     };
 
     let state = {
@@ -1112,19 +1113,20 @@
       redeemedCoupons: new Set(),
       scratchedDays: new Set(),
       snowEnabled: true,
-      isCreatorDevice: false,
+      isCreatorDevice: true,
       activeModalDay: null,
     };
 
     function loadState() {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('admin') === '1') {
-          localStorage.setItem(STORAGE_KEYS.isCreatorDevice, 'true');
-        } else if (params.get('admin') === '0') {
+        if (params.get('admin') === '0') {
           localStorage.removeItem(STORAGE_KEYS.isCreatorDevice);
+          state.isCreatorDevice = false;
+        } else {
+          localStorage.setItem(STORAGE_KEYS.isCreatorDevice, 'true');
+          state.isCreatorDevice = true;
         }
-        state.isCreatorDevice = localStorage.getItem(STORAGE_KEYS.isCreatorDevice) === 'true';
 
         const savedOpened = localStorage.getItem(STORAGE_KEYS.openedDays);
         if (savedOpened) {
@@ -1140,6 +1142,14 @@
           if (Array.isArray(parsedNotif)) {
             state.notifiedDays = new Set(parsedNotif.map(Number));
           }
+        }
+
+        if (!localStorage.getItem(STORAGE_KEYS.day2TulipFixApplied)) {
+          state.openedDays.delete(2);
+          state.notifiedDays.delete(2);
+          localStorage.setItem(STORAGE_KEYS.day2TulipFixApplied, 'true');
+          saveOpenedDays();
+          saveNotifiedDays();
         }
 
         const savedRedeemed = localStorage.getItem(STORAGE_KEYS.redeemedCoupons);
@@ -1343,7 +1353,6 @@
       const ctx = canvas.getContext('2d');
       ctx.globalCompositeOperation = 'source-over';
 
-      // Capa raspable dorada con textura navideña
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       grad.addColorStop(0, '#c99a2e');
       grad.addColorStop(0.5, '#eed074');
@@ -1351,7 +1360,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Franjas sutiles diagonales
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.lineWidth = 6;
       for (let i = -canvas.height; i < canvas.width + canvas.height; i += 24) {
@@ -1361,7 +1369,6 @@
         ctx.stroke();
       }
 
-      // Texto guía sobre la cubierta dorada
       ctx.fillStyle = '#0b1914';
       ctx.font = 'bold 17px Fraunces, Georgia, serif';
       ctx.textAlign = 'center';
@@ -1672,13 +1679,9 @@
         if (noteWrapper) noteWrapper.classList.add('hidden');
       }
 
-      // Rasca y Gana interactivo (Día 8)
       updateScratchCardUI(gift);
-
-      // Cupón especial interactivo
       updateCouponUI(gift);
 
-      // Mini-juego interactivo (Día 6)
       const miniGameBox = document.getElementById('modal-minigame-box');
       if (miniGameBox) {
         if (gift.hasMiniGame) {
@@ -1690,7 +1693,6 @@
         }
       }
 
-      // Vista previa interactiva embebida (Replit, etc.)
       const embedBox = document.getElementById('modal-embed-box');
       const embedIframe = document.getElementById('modal-embed-iframe');
       const embedLink = document.getElementById('modal-embed-link');
@@ -2411,74 +2413,101 @@
     }
 
     function bindEvents() {
-      document.getElementById('toggle-snow-btn').addEventListener('click', () => {
-        state.snowEnabled = !state.snowEnabled;
-        savePreferences();
-        updateSnowToggleUI();
-      });
+      const toggleSnowBtn = document.getElementById('toggle-snow-btn');
+      if (toggleSnowBtn) {
+        toggleSnowBtn.addEventListener('click', () => {
+          state.snowEnabled = !state.snowEnabled;
+          savePreferences();
+          updateSnowToggleUI();
+        });
+      }
 
-      document.getElementById('close-gift-modal').addEventListener('click', closeGiftModal);
-      document.getElementById('done-gift-btn').addEventListener('click', closeGiftModal);
-      document.getElementById('gift-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'gift-modal') closeGiftModal();
-      });
+      const closeGiftBtn = document.getElementById('close-gift-modal');
+      if (closeGiftBtn) closeGiftBtn.addEventListener('click', closeGiftModal);
 
-      document.getElementById('redeem-coupon-btn').addEventListener('click', () => {
-        if (!state.activeModalDay) return;
-        const gift = CALENDAR_GIFTS.find((g) => g.day === state.activeModalDay);
-        if (!gift || !gift.coupon) return;
-        if (state.redeemedCoupons.has(gift.day)) return;
+      const doneGiftBtn = document.getElementById('done-gift-btn');
+      if (doneGiftBtn) doneGiftBtn.addEventListener('click', closeGiftModal);
 
-        state.redeemedCoupons.add(gift.day);
-        saveRedeemedCoupons();
-        updateCouponUI(gift);
-        notifyCouponRedeemedSilently(gift);
-      });
+      const giftModal = document.getElementById('gift-modal');
+      if (giftModal) {
+        giftModal.addEventListener('click', (e) => {
+          if (e.target.id === 'gift-modal') closeGiftModal();
+        });
+      }
 
-      document.getElementById('redeem-scratch-coupon-btn').addEventListener('click', () => {
-        if (!state.activeModalDay) return;
-        const gift = CALENDAR_GIFTS.find((g) => g.day === state.activeModalDay);
-        if (!gift || !gift.scratchCard) return;
-        if (state.redeemedCoupons.has(gift.day)) return;
+      const redeemCouponBtn = document.getElementById('redeem-coupon-btn');
+      if (redeemCouponBtn) {
+        redeemCouponBtn.addEventListener('click', () => {
+          if (!state.activeModalDay) return;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === state.activeModalDay);
+          if (!gift || !gift.coupon) return;
+          if (state.redeemedCoupons.has(gift.day)) return;
 
-        state.redeemedCoupons.add(gift.day);
-        state.scratchedDays.add(gift.day);
-        saveRedeemedCoupons();
-        saveScratchedDays();
-        updateScratchCardUI(gift);
-        notifyCouponRedeemedSilently(gift);
-      });
+          state.redeemedCoupons.add(gift.day);
+          saveRedeemedCoupons();
+          updateCouponUI(gift);
+          notifyCouponRedeemedSilently(gift);
+        });
+      }
 
-      document.getElementById('prev-day-btn').addEventListener('click', () => {
-        if (state.activeModalDay && state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) {
-          const nextD = state.activeModalDay - 1;
-          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
-          state.openedDays.add(nextD);
-          saveOpenedDays();
-          if (gift) notifyDayOpenedSilently(gift);
-          updateProgressHeader();
-          renderCalendarGrid();
-          openGiftModal(nextD);
-        }
-      });
+      const redeemScratchBtn = document.getElementById('redeem-scratch-coupon-btn');
+      if (redeemScratchBtn) {
+        redeemScratchBtn.addEventListener('click', () => {
+          if (!state.activeModalDay) return;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === state.activeModalDay);
+          if (!gift || !gift.scratchCard) return;
+          if (state.redeemedCoupons.has(gift.day)) return;
 
-      document.getElementById('next-day-btn').addEventListener('click', () => {
-        if (state.activeModalDay && state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) {
-          const nextD = state.activeModalDay + 1;
-          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
-          state.openedDays.add(nextD);
-          saveOpenedDays();
-          if (gift) notifyDayOpenedSilently(gift);
-          updateProgressHeader();
-          renderCalendarGrid();
-          openGiftModal(nextD);
-        }
-      });
+          state.redeemedCoupons.add(gift.day);
+          state.scratchedDays.add(gift.day);
+          saveRedeemedCoupons();
+          saveScratchedDays();
+          updateScratchCardUI(gift);
+          notifyCouponRedeemedSilently(gift);
+        });
+      }
 
-      document.getElementById('close-locked-modal').addEventListener('click', closeLockedModal);
-      document.getElementById('locked-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'locked-modal') closeLockedModal();
-      });
+      const prevDayBtn = document.getElementById('prev-day-btn');
+      if (prevDayBtn) {
+        prevDayBtn.addEventListener('click', () => {
+          if (state.activeModalDay && state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) {
+            const nextD = state.activeModalDay - 1;
+            const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
+            state.openedDays.add(nextD);
+            saveOpenedDays();
+            if (gift) notifyDayOpenedSilently(gift);
+            updateProgressHeader();
+            renderCalendarGrid();
+            openGiftModal(nextD);
+          }
+        });
+      }
+
+      const nextDayBtn = document.getElementById('next-day-btn');
+      if (nextDayBtn) {
+        nextDayBtn.addEventListener('click', () => {
+          if (state.activeModalDay && state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) {
+            const nextD = state.activeModalDay + 1;
+            const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
+            state.openedDays.add(nextD);
+            saveOpenedDays();
+            if (gift) notifyDayOpenedSilently(gift);
+            updateProgressHeader();
+            renderCalendarGrid();
+            openGiftModal(nextD);
+          }
+        });
+      }
+
+      const closeLockedBtn = document.getElementById('close-locked-modal');
+      if (closeLockedBtn) closeLockedBtn.addEventListener('click', closeLockedModal);
+
+      const lockedModal = document.getElementById('locked-modal');
+      if (lockedModal) {
+        lockedModal.addEventListener('click', (e) => {
+          if (e.target.id === 'locked-modal') closeLockedModal();
+        });
+      }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
