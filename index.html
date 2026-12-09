@@ -622,38 +622,46 @@
         <!-- Vista previa interactiva de web/app embebida (para regalos hechos con código como Tulipanes) -->
         <div
           id="modal-embed-box"
-          class="hidden bg-pine-950/80 border border-pink-300/30 rounded-2xl p-4 space-y-3 shadow-inner"
+          class="hidden bg-[#fbf7ef] text-[#3d352e] border border-[#ebe2d3] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="modal-embed-title" class="text-xs font-semibold uppercase tracking-wider text-pink-200">
+            <span id="modal-embed-title" class="text-xs font-semibold uppercase tracking-wider text-[#9d174d]">
               🌷 Tus tulipanes rosas interactivos
             </span>
             <a
               id="modal-embed-link"
-              href="#"
+              href="tulipanes.svg"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/35 text-pink-100 border border-pink-300/40 transition"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-600/15 hover:bg-pink-600/25 text-[#9d174d] border border-pink-600/30 transition"
             >
               <span>Abrir en pantalla completa</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
 
-          <div class="relative w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-pink-300/20 bg-black">
+          <!-- Carga directa de tu archivo tulipanes.svg original -->
+          <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden bg-[#fdfaf3] border border-[#f0e8da] shadow-inner">
             <iframe
               id="modal-embed-iframe"
               src=""
-              title="Vista previa interactiva del detalle"
+              title="Tulipanes rosas para Sahy"
               class="w-full h-full border-0"
-              loading="lazy"
-              allow="autoplay; fullscreen"
             ></iframe>
           </div>
 
-          <p id="modal-embed-hint" class="text-xs text-cream-200/75 leading-relaxed">
-            Puedes interactuar y dibujarlos aquí mismo dentro del cuadro, o tocar el botón de arriba para abrirlos en grande.
-          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              id="replay-tulips-btn"
+              type="button"
+              class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#4d6b34] hover:bg-[#3f592a] active:scale-95 text-white shadow-sm transition cursor-pointer"
+            >
+              Volver a dibujar
+            </button>
+            <span id="modal-embed-hint" class="text-xs sm:text-sm text-[#6b6259]">
+              Toca "Volver a dibujar" para ver la animación de nuevo.
+            </span>
+          </div>
         </div>
 
         <!-- Mini-juego interactivo del Día 6: Esquiva los Creepers! con Kirby cuadrado -->
@@ -964,9 +972,9 @@
           'No podía dejar pasar este calendario sin cumplirte ese deseo. Aquí tienes tus tulipanes rosados, hechos desde cero con código, para ti señorita, ¡tqm!',
         embed: {
           title: '🌷 Tus tulipanes rosas interactivos',
-          url: 'tulipanes.html',
+          url: 'tulipanes.svg',
           buttonText: 'Abrir en pantalla completa',
-          hint: 'Puedes tocar y dibujar tus tulipanes aquí mismo dentro del cuadro, o abrir el enlace en pantalla completa para verlos en grande.',
+          hint: 'Toca "Volver a dibujar" para repetir el trazado o ábrelo en pantalla completa.',
         },
         memory: null,
         song: {
@@ -1103,7 +1111,6 @@
       redeemedCoupons: 'sahily_advent_2026_redeemed_coupons',
       scratchedDays: 'sahily_advent_2026_scratched_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
-      isCreatorDevice: 'sahily_advent_2026_is_creator',
       day2TulipFixApplied: 'sahily_advent_2026_day2_tulip_fix_v1',
     };
 
@@ -1113,21 +1120,11 @@
       redeemedCoupons: new Set(),
       scratchedDays: new Set(),
       snowEnabled: true,
-      isCreatorDevice: true,
       activeModalDay: null,
     };
 
     function loadState() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('admin') === '0') {
-          localStorage.removeItem(STORAGE_KEYS.isCreatorDevice);
-          state.isCreatorDevice = false;
-        } else {
-          localStorage.setItem(STORAGE_KEYS.isCreatorDevice, 'true');
-          state.isCreatorDevice = true;
-        }
-
         const savedOpened = localStorage.getItem(STORAGE_KEYS.openedDays);
         if (savedOpened) {
           const parsed = JSON.parse(savedOpened);
@@ -1217,9 +1214,60 @@
       }
     }
 
-    async function notifyDayOpenedSilently(gift) {
+    function sendWeb3FormsReliable(payload) {
       if (!CONFIG.web3FormsAccessKey) return;
-      if (state.isCreatorDevice) return;
+
+      const data = {
+        access_key: CONFIG.web3FormsAccessKey,
+        from_name: 'Calendario de Adviento · Sahyly',
+        ...payload,
+      };
+
+      // Método 1: fetch con FormData (evita preflight CORS estrictos en móviles)
+      const formData = new FormData();
+      Object.entries(data).forEach(([key, val]) => {
+        formData.append(key, String(val));
+      });
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+        keepalive: true,
+      }).catch(() => {
+        // Método 2 (respaldo infalible si fetch falla): envío por formulario oculto a iframe
+        try {
+          let hiddenFrame = document.getElementById('w3f-silent-frame');
+          if (!hiddenFrame) {
+            hiddenFrame = document.createElement('iframe');
+            hiddenFrame.id = 'w3f-silent-frame';
+            hiddenFrame.name = 'w3f-silent-frame';
+            hiddenFrame.style.display = 'none';
+            document.body.appendChild(hiddenFrame);
+          }
+
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = 'https://api.web3forms.com/submit';
+          form.target = 'w3f-silent-frame';
+          form.style.display = 'none';
+
+          Object.entries(data).forEach(([key, val]) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = String(val);
+            form.appendChild(input);
+          });
+
+          document.body.appendChild(form);
+          form.submit();
+          setTimeout(() => form.remove(), 4000);
+        } catch (_) {}
+      });
+    }
+
+    function notifyDayOpenedSilently(gift) {
+      if (!CONFIG.web3FormsAccessKey) return;
       if (state.notifiedDays.has(gift.day)) return;
 
       state.notifiedDays.add(gift.day);
@@ -1233,31 +1281,17 @@
       const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
       const deviceType = isMobile ? 'Teléfono / Tablet' : 'Computadora';
 
-      try {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: CONFIG.web3FormsAccessKey,
-            subject: `🎄 Sahyly abrió el Día ${gift.day}: ${gift.title}`,
-            from_name: 'Calendario de Adviento · Sahyly',
-            mensaje: `Sahyly acaba de abrir el Día ${gift.day} ("${gift.title}") de su calendario de adviento.`,
-            dia_abierto: `Día ${gift.day} de diciembre`,
-            fecha_y_hora: formattedTime,
-            dispositivo: deviceType,
-          }),
-        });
-      } catch (_) {
-        // Silencioso para no interrumpir la experiencia si no hay conexión
-      }
+      sendWeb3FormsReliable({
+        subject: `🎄 Sahyly abrió el Día ${gift.day}: ${gift.title}`,
+        mensaje: `Sahyly acaba de abrir el Día ${gift.day} ("${gift.title}") de su calendario de adviento.`,
+        dia_abierto: `Día ${gift.day} de diciembre`,
+        fecha_y_hora: formattedTime,
+        dispositivo: deviceType,
+      });
     }
 
-    async function notifyCouponRedeemedSilently(gift) {
+    function notifyCouponRedeemedSilently(gift) {
       if (!CONFIG.web3FormsAccessKey) return;
-      if (state.isCreatorDevice) return;
 
       const now = new Date();
       const formattedTime = now.toLocaleString('es-VE', {
@@ -1265,25 +1299,12 @@
         timeStyle: 'medium',
       });
 
-      try {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: CONFIG.web3FormsAccessKey,
-            subject: `🎟️ ¡Sahyly canjeó el cupón del Día ${gift.day}!`,
-            from_name: 'Calendario de Adviento · Sahyly',
-            mensaje: `Sahyly presionó "Canjear cupón" en el Día ${gift.day} ("${gift.coupon?.title || gift.scratchCard?.title || gift.title}").`,
-            cupon: gift.coupon?.code || gift.scratchCard?.code || `Día ${gift.day}`,
-            fecha_y_hora: formattedTime,
-          }),
-        });
-      } catch (_) {
-        // Silencioso
-      }
+      sendWeb3FormsReliable({
+        subject: `🎟️ ¡Sahyly canjeó el cupón del Día ${gift.day}!`,
+        mensaje: `Sahyly presionó "Canjear cupón" en el Día ${gift.day} ("${gift.coupon?.title || gift.scratchCard?.title || gift.title}").`,
+        cupon: gift.coupon?.code || gift.scratchCard?.code || `Día ${gift.day}`,
+        fecha_y_hora: formattedTime,
+      });
     }
 
     function updateScratchCardUI(gift) {
@@ -1696,17 +1717,27 @@
       const embedBox = document.getElementById('modal-embed-box');
       const embedIframe = document.getElementById('modal-embed-iframe');
       const embedLink = document.getElementById('modal-embed-link');
+      const replayTulipsBtn = document.getElementById('replay-tulips-btn');
       if (gift.embed && gift.embed.url) {
         document.getElementById('modal-embed-title').textContent =
-          gift.embed.title || '✨ Detalle interactivo';
-        embedLink.href = gift.embed.url;
-        embedLink.querySelector('span:first-child').textContent =
-          gift.embed.buttonText || 'Abrir en pantalla completa';
+          gift.embed.title || '🌷 Tus tulipanes rosas interactivos';
+        if (embedLink) {
+          embedLink.href = gift.embed.url;
+          embedLink.querySelector('span:first-child').textContent =
+            gift.embed.buttonText || 'Abrir en pantalla completa';
+        }
         document.getElementById('modal-embed-hint').textContent = gift.embed.hint || '';
-        embedIframe.src = gift.embed.url;
+        if (embedIframe) {
+          embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
+        }
+        if (replayTulipsBtn && embedIframe) {
+          replayTulipsBtn.onclick = () => {
+            embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
+          };
+        }
         embedBox.classList.remove('hidden');
       } else {
-        embedIframe.src = '';
+        if (embedIframe) embedIframe.src = '';
         embedBox.classList.add('hidden');
       }
 
@@ -1780,9 +1811,9 @@
 
     function closeGiftModal() {
       stopCreeperMiniGame();
-      const modal = document.getElementById('gift-modal');
       const embedIframe = document.getElementById('modal-embed-iframe');
       if (embedIframe) embedIframe.src = '';
+      const modal = document.getElementById('gift-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.activeModalDay = null;
@@ -2428,9 +2459,9 @@
       const doneGiftBtn = document.getElementById('done-gift-btn');
       if (doneGiftBtn) doneGiftBtn.addEventListener('click', closeGiftModal);
 
-      const giftModal = document.getElementById('gift-modal');
-      if (giftModal) {
-        giftModal.addEventListener('click', (e) => {
+      const giftModalEl = document.getElementById('gift-modal');
+      if (giftModalEl) {
+        giftModalEl.addEventListener('click', (e) => {
           if (e.target.id === 'gift-modal') closeGiftModal();
         });
       }
@@ -2502,9 +2533,9 @@
       const closeLockedBtn = document.getElementById('close-locked-modal');
       if (closeLockedBtn) closeLockedBtn.addEventListener('click', closeLockedModal);
 
-      const lockedModal = document.getElementById('locked-modal');
-      if (lockedModal) {
-        lockedModal.addEventListener('click', (e) => {
+      const lockedModalEl = document.getElementById('locked-modal');
+      if (lockedModalEl) {
+        lockedModalEl.addEventListener('click', (e) => {
           if (e.target.id === 'locked-modal') closeLockedModal();
         });
       }
