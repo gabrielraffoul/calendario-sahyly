@@ -606,7 +606,7 @@
 
           <div class="mt-4 pt-3.5 border-t border-dashed border-berry-800/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span id="modal-coupon-valid" class="text-[11px] font-medium text-pine-900/75">
-              Válido para Sahyly · Canjeable cuando tú digas ✨
+              Canjeable cuando tú digas ✨
             </span>
 
             <button
@@ -927,7 +927,7 @@
     const CONFIG = {
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
-      overrideDateISO: null,
+      overrideDateISO: '2026-12-09',
       web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
@@ -1015,53 +1015,8 @@
           title: 'Vale por una Película de Navidad reunidos 🍿',
           subtitle:
             'Tú y yo (o con Liquid y Keniel también) · Selección recomendada: The Nightmare Before Christmas',
-          validText: 'Válido para Sahyly · Canjeable cuando tú digas ✨',
+          validText: 'Canjeable cuando tú digas ✨',
         },
-        embed: null,
-        memory: null,
-        song: null,
-        extra: '',
-      },
-      {
-        day: 5,
-        dateLabel: '5 de diciembre · Un envío especial hasta Puerto Rico',
-        title: 'Para la chica que conocí como Mimikyu 👻💛',
-        category: 'Sorpresa física · Envío a casa',
-        icon: '📦',
-        quote: 'Desde aquel primer día en que te conocí con el nombre de Mimikyu...',
-        note:
-          'Cuando te conocí tenías puesto el nombre de Mimikyu, y eso me encantó porque recuerdo que te comente que era un pokemon muy cool para mi.\n\n' +
-          'Por eso hoy quiero contarte que tengo algo conmigo que enviar a tu casa relacionado con mimikyu, y queria proponerte que me escribas si quieres saber que es!',
-        embed: null,
-        memory: null,
-        song: null,
-        extra:
-          'Mantente pendiente al día siguiente para más regalos ✨',
-      },
-      {
-        day: 6,
-        dateLabel: '6 de diciembre · Mini-Reto hecho para ti',
-        title: 'Esquiva los Creepers! 🎮',
-        category: 'Mini-juego · Para Sahyly',
-        icon: '🎮',
-        quote: '',
-        note:
-          'El primer regalo que me diste fue un motor para hacer juegos, y quería demostrarte que no lo desaproveché, ¡espero lo disfrutes!',
-        hasMiniGame: true,
-        embed: null,
-        memory: null,
-        song: null,
-        extra: '',
-      },
-      {
-        day: 7,
-        dateLabel: '7 de diciembre · Sorpresa',
-        title: 'Sorpresa',
-        category: 'Algo que te debo',
-        icon: '🎁',
-        quote: '',
-        note:
-          'He estado preparando algo con mucho cariño para ti, dos cositas en realidad, pero van de la mano. Es un boceto; por ahora no está ni listo, pero estoy seguro de que es algo que te va a encantar y algo que quiero compartir contigo en Discord o en WhatsApp :) Puedes escribirme si quieres saber qué es.',
         embed: null,
         memory: null,
         song: null,
@@ -1087,8 +1042,28 @@
         song: null,
         extra: '',
       },
-      ...Array.from({ length: 23 }, (_, idx) => {
-        const dayNum = idx + 9;
+      {
+        day: 9,
+        dateLabel: '9 de diciembre · Un deseo cumplido en Valorant',
+        title: 'Rasca y Gana: Bundle Navideño 🎄',
+        category: 'Cupón Rasca y Gana · Para Sahyly',
+        icon: '🎟️',
+        quote: '',
+        note: '',
+        scratchCard: {
+          code: '#VALORANT-NAVIDAD-09',
+          title: 'Bundle navideño de Valorant',
+          subtitle: 'Válido cuando salga en la tienda',
+          afterNote:
+            'El año pasado no pudiste tener el bundle navideño de Valorant que te encantó por diversos motivos; intentemos que este año sea diferente. Te dejo este cupón para que cuando salga el bundle navideño de Valorant, si te llega a gustar, ¡puedas canjearlo y pedírmelo como regalo!',
+        },
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 22 }, (_, idx) => {
+        const dayNum = idx + 10;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1111,7 +1086,7 @@
       redeemedCoupons: 'sahily_advent_2026_redeemed_coupons',
       scratchedDays: 'sahily_advent_2026_scratched_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
-      day2TulipFixApplied: 'sahily_advent_2026_day2_tulip_fix_v1',
+      day2ResetFlag: 'sahily_advent_2026_day2_reset_v2',
     };
 
     let state = {
@@ -1141,10 +1116,10 @@
           }
         }
 
-        if (!localStorage.getItem(STORAGE_KEYS.day2TulipFixApplied)) {
+        if (!localStorage.getItem(STORAGE_KEYS.day2ResetFlag)) {
           state.openedDays.delete(2);
           state.notifiedDays.delete(2);
-          localStorage.setItem(STORAGE_KEYS.day2TulipFixApplied, 'true');
+          localStorage.setItem(STORAGE_KEYS.day2ResetFlag, 'true');
           saveOpenedDays();
           saveNotifiedDays();
         }
@@ -1497,7 +1472,7 @@
       document.getElementById('modal-coupon-title').textContent = gift.coupon.title || '';
       document.getElementById('modal-coupon-subtitle').textContent = gift.coupon.subtitle || '';
       document.getElementById('modal-coupon-valid').textContent =
-        gift.coupon.validText || 'Para: Sahyly · Sin fecha de vencimiento ✨';
+        gift.coupon.validText || 'Canjeable cuando tú digas ✨';
 
       const isRedeemed = state.redeemedCoupons.has(gift.day);
       if (isRedeemed) {
