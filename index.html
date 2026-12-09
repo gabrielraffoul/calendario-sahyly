@@ -576,7 +576,7 @@
           <p id="modal-after-scratch-note-text" class="whitespace-pre-line"></p>
         </div>
 
-        <!-- Cupón canjeable especial (ej. Día 4 · Noche de película navideña) -->
+        <!-- Cupón canjeable especial (ej. Día 4 · Película / Día 9 · Juego de Steam) -->
         <div
           id="modal-coupon-box"
           class="hidden relative rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-amber-100 via-cream-50 to-amber-200 text-pine-950 border-2 border-dashed border-berry-700 shadow-xl overflow-hidden"
@@ -606,7 +606,7 @@
 
           <div class="mt-4 pt-3.5 border-t border-dashed border-berry-800/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span id="modal-coupon-valid" class="text-[11px] font-medium text-pine-900/75">
-              Canjeable cuando tú digas ✨
+              Válido para Sahyly · Canjeable cuando tú digas ✨
             </span>
 
             <button
@@ -927,7 +927,8 @@
     const CONFIG = {
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
-      overrideDateISO: '2026-12-09',
+      overrideDateISO: null,
+      previewMode: false,
       web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
@@ -1015,8 +1016,53 @@
           title: 'Vale por una Película de Navidad reunidos 🍿',
           subtitle:
             'Tú y yo (o con Liquid y Keniel también) · Selección recomendada: The Nightmare Before Christmas',
-          validText: 'Canjeable cuando tú digas ✨',
+          validText: 'Válido para Sahyly · Canjeable cuando tú digas ✨',
         },
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      {
+        day: 5,
+        dateLabel: '5 de diciembre · Un envío especial hasta Puerto Rico',
+        title: 'Para la chica que conocí como Mimikyu 👻💛',
+        category: 'Sorpresa física · Envío a casa',
+        icon: '📦',
+        quote: 'Desde aquel primer día en que te conocí con el nombre de Mimikyu...',
+        note:
+          'Cuando te conocí tenías puesto el nombre de Mimikyu, y eso me encantó porque recuerdo que te comente que era un pokemon muy cool para mi.\n\n' +
+          'Por eso hoy quiero contarte que tengo algo conmigo que enviar a tu casa relacionado con mimikyu, y queria proponerte que me escribas si quieres saber que es!',
+        embed: null,
+        memory: null,
+        song: null,
+        extra:
+          'Mantente pendiente al día siguiente para más regalos ✨',
+      },
+      {
+        day: 6,
+        dateLabel: '6 de diciembre · Mini-Reto hecho para ti',
+        title: 'Esquiva los Creepers! 🎮',
+        category: 'Mini-juego · Para Sahyly',
+        icon: '🎮',
+        quote: '',
+        note:
+          'El primer regalo que me diste fue un motor para hacer juegos, y quería demostrarte que no lo desaproveché, ¡espero lo disfrutes!',
+        hasMiniGame: true,
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      {
+        day: 7,
+        dateLabel: '7 de diciembre · Sorpresa',
+        title: 'Sorpresa',
+        category: 'Algo que te debo',
+        icon: '🎁',
+        quote: '',
+        note:
+          'He estado preparando algo con mucho cariño para ti, dos cositas en realidad, pero van de la mano. Es un boceto; por ahora no está ni listo, pero estoy seguro de que es algo que te va a encantar y algo que quiero compartir contigo en Discord o en WhatsApp :) Puedes escribirme si quieres saber qué es.',
         embed: null,
         memory: null,
         song: null,
@@ -1044,18 +1090,20 @@
       },
       {
         day: 9,
-        dateLabel: '9 de diciembre · Un deseo cumplido en Valorant',
-        title: 'Rasca y Gana: Bundle Navideño 🎄',
-        category: 'Cupón Rasca y Gana · Para Sahyly',
-        icon: '🎟️',
+        dateLabel: '9 de diciembre · Un juego a tu elección en Steam',
+        title: 'Cupón: Juego en Steam a tu gusto 🎮',
+        category: 'Cupón especial · Steam',
+        icon: '🎮',
         quote: '',
-        note: '',
-        scratchCard: {
-          code: '#VALORANT-NAVIDAD-09',
-          title: 'Bundle navideño de Valorant',
-          subtitle: 'Válido cuando salga en la tienda',
-          afterNote:
-            'El año pasado no pudiste tener el bundle navideño de Valorant que te encantó por diversos motivos; intentemos que este año sea diferente. Te dejo este cupón para que cuando salga el bundle navideño de Valorant, si te llega a gustar, ¡puedas canjearlo y pedírmelo como regalo!',
+        note:
+          'No quiero presionarte con regalos en estas fecha para ponerte presion, por ende te dejo esto para el día 9: si llegas a ver algún juego en Steam de tu gusto que quieras para ti, me puedes escribir y yo me encargo de regalártelo como regalo de adviento, me avisas!',
+        coupon: {
+          tag: 'Cupón Oficial de Adviento · Steam',
+          code: '#STEAM-WISH-09',
+          title: 'Vale por un juego de Steam de tu gusto 🎮✨',
+          subtitle:
+            'Válido para cualquier juego en Steam que veas y quieras para ti · Solo escríbeme y me encargo de regalártelo',
+          validText: 'Valido para canjear cuando quieras',
         },
         embed: null,
         memory: null,
@@ -1086,7 +1134,8 @@
       redeemedCoupons: 'sahily_advent_2026_redeemed_coupons',
       scratchedDays: 'sahily_advent_2026_scratched_days',
       snowEnabled: 'sahily_advent_2026_snow_enabled',
-      day2ResetFlag: 'sahily_advent_2026_day2_reset_v2',
+      day2ResetApplied: 'sahily_advent_2026_day2_reset_v3',
+      day9CleanApplied: 'sahily_advent_2026_day9_clean_v1',
     };
 
     let state = {
@@ -1116,10 +1165,11 @@
           }
         }
 
-        if (!localStorage.getItem(STORAGE_KEYS.day2ResetFlag)) {
+        // Reinicia el estado del Día 2 para que aparezca aún sin abrir
+        if (!localStorage.getItem(STORAGE_KEYS.day2ResetApplied)) {
           state.openedDays.delete(2);
           state.notifiedDays.delete(2);
-          localStorage.setItem(STORAGE_KEYS.day2ResetFlag, 'true');
+          localStorage.setItem(STORAGE_KEYS.day2ResetApplied, 'true');
           saveOpenedDays();
           saveNotifiedDays();
         }
@@ -1130,6 +1180,17 @@
           if (Array.isArray(parsedRedeemed)) {
             state.redeemedCoupons = new Set(parsedRedeemed.map(Number));
           }
+        }
+
+        // Limpia cualquier prueba hecha sobre el Día 9 antes de bloquearlo nuevamente
+        if (!localStorage.getItem(STORAGE_KEYS.day9CleanApplied)) {
+          state.openedDays.delete(9);
+          state.notifiedDays.delete(9);
+          state.redeemedCoupons.delete(9);
+          localStorage.setItem(STORAGE_KEYS.day9CleanApplied, 'true');
+          saveOpenedDays();
+          saveNotifiedDays();
+          saveRedeemedCoupons();
         }
 
         const savedScratched = localStorage.getItem(STORAGE_KEYS.scratchedDays);
@@ -1190,6 +1251,7 @@
     }
 
     function sendWeb3FormsReliable(payload) {
+      if (CONFIG.previewMode) return;
       if (!CONFIG.web3FormsAccessKey) return;
 
       const data = {
@@ -1198,7 +1260,6 @@
         ...payload,
       };
 
-      // Método 1: fetch con FormData (evita preflight CORS estrictos en móviles)
       const formData = new FormData();
       Object.entries(data).forEach(([key, val]) => {
         formData.append(key, String(val));
@@ -1209,7 +1270,6 @@
         body: formData,
         keepalive: true,
       }).catch(() => {
-        // Método 2 (respaldo infalible si fetch falla): envío por formulario oculto a iframe
         try {
           let hiddenFrame = document.getElementById('w3f-silent-frame');
           if (!hiddenFrame) {
@@ -1242,6 +1302,7 @@
     }
 
     function notifyDayOpenedSilently(gift) {
+      if (CONFIG.previewMode) return;
       if (!CONFIG.web3FormsAccessKey) return;
       if (state.notifiedDays.has(gift.day)) return;
 
@@ -1266,6 +1327,7 @@
     }
 
     function notifyCouponRedeemedSilently(gift) {
+      if (CONFIG.previewMode) return;
       if (!CONFIG.web3FormsAccessKey) return;
 
       const now = new Date();
@@ -1472,7 +1534,7 @@
       document.getElementById('modal-coupon-title').textContent = gift.coupon.title || '';
       document.getElementById('modal-coupon-subtitle').textContent = gift.coupon.subtitle || '';
       document.getElementById('modal-coupon-valid').textContent =
-        gift.coupon.validText || 'Canjeable cuando tú digas ✨';
+        gift.coupon.validText || 'Para: Sahyly · Sin fecha de vencimiento ✨';
 
       const isRedeemed = state.redeemedCoupons.has(gift.day);
       if (isRedeemed) {
