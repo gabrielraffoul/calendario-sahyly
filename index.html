@@ -834,6 +834,7 @@
             <p class="text-xs uppercase tracking-wider text-gold-300 font-semibold">
               🎵 Canción del día
             </p>
+            <h4 id="modal-song-title" class="hidden font-display text-base sm:text-lg font-bold text-cream-50"></h4>
             <p id="modal-song-note" class="text-xs sm:text-sm text-cream-100/90 leading-relaxed">
               Escanea este código en Spotify para descubrir la canción de hoy.
             </p>
@@ -1110,8 +1111,27 @@
         song: null,
         extra: '',
       },
-      ...Array.from({ length: 22 }, (_, idx) => {
-        const dayNum = idx + 10;
+      {
+        day: 10,
+        dateLabel: '10 de diciembre · Una pausa tranquila para ti',
+        title: 'Un pequeño espacio seguro y una canción',
+        category: 'Pausa cálida · Canción',
+        icon: '🎵',
+        quote: '',
+        note:
+          'No quiero agobiarte con tantos regalos de adviento, entonces tome como decision del dia 10 dar un pequeño espacio para recordarte que me gusta ser tu espacio seguro y tu zona de confianza, por eso me esfuerzo contigo, no para amarrarte, si no para hacerte sentir especial, como mereces, y para darte algo especial, te entrego esta cancion',
+        embed: null,
+        memory: null,
+        song: {
+          title: 'This December - Ricky Montgomery',
+          note:
+            'Porque con esta cancion me hace recordar sobre como pudiste lidiar un año un poco complicado, y como me gusto estar ahi para que los momentos que pudieron ser un poco tensos se hagan mas ligeros, y como ahora en diciembre, me gustaria darte una calidez para que cierres el año de una manera muy linda, te quiero!',
+          codeImage: 'cancion dia 10.jpeg',
+        },
+        extra: '',
+      },
+      ...Array.from({ length: 21 }, (_, idx) => {
+        const dayNum = idx + 11;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1136,6 +1156,7 @@
       snowEnabled: 'sahily_advent_2026_snow_enabled',
       day2ResetApplied: 'sahily_advent_2026_day2_reset_v3',
       day9CleanApplied: 'sahily_advent_2026_day9_clean_v1',
+      day10CleanApplied: 'sahily_advent_2026_day10_clean_v1',
     };
 
     let state = {
@@ -1191,6 +1212,15 @@
           saveOpenedDays();
           saveNotifiedDays();
           saveRedeemedCoupons();
+        }
+
+        // Limpia cualquier prueba hecha sobre el Día 10 antes de bloquearlo nuevamente
+        if (!localStorage.getItem(STORAGE_KEYS.day10CleanApplied)) {
+          state.openedDays.delete(10);
+          state.notifiedDays.delete(10);
+          localStorage.setItem(STORAGE_KEYS.day10CleanApplied, 'true');
+          saveOpenedDays();
+          saveNotifiedDays();
         }
 
         const savedScratched = localStorage.getItem(STORAGE_KEYS.scratchedDays);
@@ -1809,9 +1839,19 @@
       }
 
       const songBox = document.getElementById('modal-song-box');
+      const songTitleEl = document.getElementById('modal-song-title');
       const songCodeWrapper = document.getElementById('modal-song-code-wrapper');
       const songCodeImg = document.getElementById('modal-song-code-img');
       if (gift.song) {
+        if (songTitleEl) {
+          if (gift.song.title) {
+            songTitleEl.textContent = gift.song.title;
+            songTitleEl.classList.remove('hidden');
+          } else {
+            songTitleEl.textContent = '';
+            songTitleEl.classList.add('hidden');
+          }
+        }
         document.getElementById('modal-song-note').textContent = gift.song.note || '';
         if (gift.song.codeImage) {
           songCodeImg.src = gift.song.codeImage;
@@ -1824,6 +1864,7 @@
         }
         songBox.classList.remove('hidden');
       } else {
+        if (songTitleEl) songTitleEl.classList.add('hidden');
         if (songCodeWrapper) songCodeWrapper.classList.add('hidden');
         songBox.classList.add('hidden');
       }
