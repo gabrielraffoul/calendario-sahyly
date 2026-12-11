@@ -924,6 +924,8 @@
   <!-- ===================================================================== -->
   <!-- LÓGICA DE LA APLICACIÓN Y DATOS EDITABLES DEL CALENDARIO (1 AL 31)   -->
   <!-- ===================================================================== -->
+  <audio id="bg-gift-audio" preload="auto"></audio>
+
   <script>
     const CONFIG = {
       recipientName: 'Sahyly',
@@ -1130,8 +1132,26 @@
         },
         extra: '',
       },
-      ...Array.from({ length: 21 }, (_, idx) => {
-        const dayNum = idx + 11;
+      {
+        day: 11,
+        dateLabel: '11 de diciembre · Sorpresa especial',
+        title: 'Un giro inesperado para ti ⭐',
+        category: 'Sorpresa · Kirby',
+        icon: '⭐',
+        quote: '',
+        note:
+          'Hola! Se supone que este día sería distinto, pues tenía para ti preparado supuestamente un funko pop de coraline, lamentablemente en vez de reservármelo lo vendieron el 1 de diciembre :(, pero no pasa nada! Investigando me encontré algo relacionado con kirby que SÉ que te va a gustar demasiado, lo entenderás el día que lo tengas en tus manos, te mando un abracito!',
+        bgAudio: {
+          src: 'green lands.mp3',
+          volume: 0.28,
+        },
+        embed: null,
+        memory: null,
+        song: null,
+        extra: '',
+      },
+      ...Array.from({ length: 20 }, (_, idx) => {
+        const dayNum = idx + 12;
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1885,9 +1905,36 @@
       const modal = document.getElementById('gift-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      // Reproducir música de fondo suavemente apenas termine de abrirse el modal
+      stopBgGiftAudio();
+      if (gift.bgAudio && gift.bgAudio.src) {
+        const audioEl = document.getElementById('bg-gift-audio');
+        if (audioEl) {
+          audioEl.src = encodeURI(gift.bgAudio.src);
+          audioEl.volume = typeof gift.bgAudio.volume === 'number' ? gift.bgAudio.volume : 0.28;
+          audioEl.currentTime = 0;
+          setTimeout(() => {
+            if (state.activeModalDay === gift.day) {
+              audioEl.play().catch(() => {});
+            }
+          }, 120);
+        }
+      }
+    }
+
+    function stopBgGiftAudio() {
+      const audioEl = document.getElementById('bg-gift-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
     }
 
     function closeGiftModal() {
+      stopBgGiftAudio();
       stopCreeperMiniGame();
       const embedIframe = document.getElementById('modal-embed-iframe');
       if (embedIframe) embedIframe.src = '';
