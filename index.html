@@ -55,7 +55,6 @@
   </script>
 
   <style>
-    /* Fondo invernal cálido con profundidad */
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #0b1914;
@@ -72,7 +71,6 @@
       font-family: 'Fraunces', Georgia, serif;
     }
 
-    /* Guirnalda de luces navideñas sutiles en la parte superior */
     .string-lights {
       display: flex;
       justify-content: space-around;
@@ -114,7 +112,6 @@
       }
     }
 
-    /* Tarjeta del calendario con brillo sutil */
     .day-card {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                   box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -130,7 +127,6 @@
       transform: translateY(-1px) scale(0.99);
     }
 
-    /* Patrón de bastón de caramelo (rayas diagonales blancas y rojas) para días ya abiertos */
     .candy-cane-card {
       background-color: #fffaf5;
       background-image: repeating-linear-gradient(
@@ -143,64 +139,7 @@
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
     }
 
-    /* Animación suave para el trineo de Santa */
-    @keyframes sleighFloat {
-      0%, 100% {
-        transform: translateY(0px) rotate(-1deg);
-      }
-      50% {
-        transform: translateY(-7px) rotate(1deg);
-      }
-    }
-
-    .santa-sleigh-float {
-      animation: sleighFloat 5.5s ease-in-out infinite;
-    }
-
-    /* Nieve suave */
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 15;
-      transition: opacity 0.4s ease;
-    }
-
-    /* Animación suave de entrada para modales */
-    @keyframes modalFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .modal-enter {
-      animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Scrollbar discreta */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(11, 25, 20, 0.6);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(238, 208, 116, 0.28);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(238, 208, 116, 0.45);
-    }
-
-    /* Cinta adhesiva realista tipo washi tape para las photocards del Día 18 */
+    /* Cinta adhesiva realista tipo washi tape */
     .polaroid-tape {
       position: absolute;
       top: -12px;
@@ -258,7 +197,7 @@
       transform: scale(1);
     }
 
-    /* Capa de sorpresa antes de revelar la photocard (fondo rojo berry difuminado) */
+    /* Capa de sorpresa antes de revelar la photocard (fondo rojo difuminado) */
     .polaroid-cover {
       position: absolute;
       inset: 0;
@@ -284,14 +223,37 @@
       transform: scale(1.06);
       pointer-events: none;
     }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-enter {
+      animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="selection:bg-gold-400/30 selection:text-gold-200">
 
-  <!-- Lienzo de nieve animada opcional -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- Guirnalda superior de luces navideñas -->
   <header class="relative z-20">
     <div class="w-full border-b border-gold-300/15 bg-pine-950/70 backdrop-blur-md">
       <div class="max-w-6xl mx-auto">
@@ -299,7 +261,6 @@
       </div>
     </div>
 
-    <!-- Barra superior de controles sutiles -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-end">
       <button
         id="toggle-snow-btn"
@@ -312,26 +273,24 @@
       </button>
     </div>
 
-    <!-- Hero / Dedicatoria principal para Sahyly -->
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-24 pt-4 pb-8 text-center">
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-berry-800/60 border border-gold-300/25 text-gold-200 text-xs sm:text-sm mb-4">
         <span>✨</span>
         <span id="recipient-badge">Un detalle especial para mi personita favorita</span>
       </div>
 
-      <h1 id="main-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-cream-50 leading-tight">
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-cream-50 leading-tight">
         Un rincón de diciembre hecho para <span class="text-gold-300 italic">Sahyly</span>
       </h1>
 
-      <p id="main-subtitle" class="mt-3 sm:mt-4 text-sm sm:text-base text-cream-200/85 max-w-2xl mx-auto leading-relaxed">
+      <p class="mt-3 sm:mt-4 text-sm sm:text-base text-cream-200/85 max-w-2xl mx-auto leading-relaxed">
         31 días con distintos detalles importantes para ti, como recuerdos, pequeños detalles o regalos muy importantes y sorpresas para hacer que este diciembre sea un diciembre distinto para ti ❤️
       </p>
 
-      <!-- Barra de progreso del mes -->
       <div class="mt-7 max-w-xl mx-auto bg-pine-900/75 border border-gold-300/20 rounded-2xl p-4 sm:p-5 backdrop-blur-sm shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2.5">
           <span class="font-medium text-cream-100">
-            Progreso de diciembre: <strong id="unlocked-count" class="text-gold-300">18</strong> de <strong class="text-cream-50">31</strong> días disponibles
+            Progreso de diciembre: <strong id="unlocked-count" class="text-gold-300">1</strong> de <strong class="text-cream-50">31</strong> días disponibles
           </span>
           <span class="text-cream-200/75">
             Abiertos: <strong id="opened-count" class="text-gold-200">0</strong>/31
@@ -342,20 +301,18 @@
           <div
             id="progress-bar"
             class="h-full bg-gradient-to-r from-berry-600 via-gold-400 to-gold-200 rounded-full transition-all duration-500"
-            style="width: 58%;"
+            style="width: 3.2%;"
           ></div>
         </div>
 
         <p id="date-status-note" class="mt-2.5 text-xs text-cream-200/70">
-          Hoy es 18 de diciembre · Los días 1 al 18 están desbloqueados.
+          Cargando estado del calendario...
         </p>
       </div>
     </div>
   </header>
 
-  <!-- Cuadrícula principal de 31 días -->
   <main class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <!-- Leyenda de estados -->
     <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-cream-200/75 mb-6">
       <span class="inline-flex items-center gap-2">
         <span class="w-3 h-3 rounded-sm bg-gold-400 shadow-[0_0_8px_rgba(226,184,71,0.7)]"></span>
@@ -381,7 +338,6 @@
       </span>
     </div>
 
-    <!-- Grid de tarjetas del 1 al 31 -->
     <div
       id="calendar-grid"
       class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5 sm:gap-4"
@@ -390,14 +346,11 @@
     ></div>
   </main>
 
-  <!-- Pie de página cálido -->
   <footer class="relative z-20 border-t border-gold-300/20 bg-pine-950/90 backdrop-blur-md py-7 px-4 text-center text-sm text-cream-100">
-    <div class="max-w-4xl mx-auto flex items-center justify-center">
-      <p class="tracking-wide">Hecho con cariño para <span class="text-gold-300 font-semibold">Sahyly</span></p>
-    </div>
+    <p class="tracking-wide">Hecho con cariño para <span class="text-gold-300 font-semibold">Sahyly</span></p>
   </footer>
 
-  <!-- MODAL 1: REGALO DEL DÍA -->
+  <!-- MODAL: REGALO DEL DÍA -->
   <div
     id="gift-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto"
@@ -405,11 +358,7 @@
     aria-modal="true"
     aria-labelledby="modal-day-title"
   >
-    <div
-      id="gift-modal-card"
-      class="modal-enter relative w-full max-w-2xl bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/35 rounded-3xl shadow-2xl overflow-hidden my-auto"
-    >
-      <!-- Banda superior decorativa -->
+    <div class="modal-enter relative w-full max-w-2xl bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/35 rounded-3xl shadow-2xl overflow-hidden my-auto">
       <div class="bg-gradient-to-r from-berry-800 via-berry-700 to-berry-800 px-5 sm:px-7 py-4 border-b border-gold-300/25 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <span
@@ -419,12 +368,8 @@
             1
           </span>
           <div>
-            <p id="modal-date-label" class="text-xs uppercase tracking-wider text-gold-200/90 font-medium">
-              1 de diciembre
-            </p>
-            <h2 id="modal-day-title" class="font-display text-xl sm:text-2xl font-semibold text-cream-50">
-              Título del regalo
-            </h2>
+            <p id="modal-date-label" class="text-xs uppercase tracking-wider text-gold-200/90 font-medium"></p>
+            <h2 id="modal-day-title" class="font-display text-xl sm:text-2xl font-semibold text-cream-50"></h2>
           </div>
         </div>
 
@@ -438,23 +383,18 @@
         </button>
       </div>
 
-      <!-- Cuerpo del regalo -->
       <div class="p-5 sm:p-7 space-y-5 max-h-[78vh] overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span
             id="modal-category-pill"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-300/30"
           >
-            <span>💌</span>
+            <span id="modal-category-icon">💌</span>
             <span id="modal-category-text">Recuerdo especial</span>
           </span>
-
-          <span id="modal-opened-status" class="text-xs text-cream-200/65">
-            Desbloqueado para Sahyly
-          </span>
+          <span class="text-xs text-cream-200/65">Guardado en tu calendario</span>
         </div>
 
-        <!-- Frase opcional -->
         <blockquote
           id="modal-quote-box"
           class="hidden border-l-2 border-gold-400 bg-pine-950/60 rounded-r-xl px-4 py-3 italic text-gold-200 font-display text-base sm:text-lg"
@@ -462,33 +402,81 @@
           "<span id="modal-quote-text"></span>"
         </blockquote>
 
-        <!-- Nota / historia del día -->
         <div id="modal-note-wrapper" class="space-y-3 text-cream-100/90 text-sm sm:text-base leading-relaxed">
           <p id="modal-note-text" class="whitespace-pre-line"></p>
         </div>
 
-        <!-- Photocards sorpresa tipo Polaroid (Día 18 · 2 dibujos) -->
+        <!-- Photocards Polaroid con sorpresa (Día 18) -->
         <div id="modal-polaroids-box" class="hidden space-y-3 pt-2">
-          <div
-            id="modal-polaroids-grid"
-            class="pt-4 pb-3 px-2 sm:px-6 flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-10"
-          ></div>
-          <p class="text-center text-[11px] text-cream-200/65">
-            Toca cada photocard para revelar la sorpresa · Luego pasa el cursor o el dedo para enderezarla y verla de cerca ✨
-          </p>
-        </div>
+          <div class="pt-5 pb-4 px-2 sm:px-6 flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-10">
+            <div
+              id="polaroid-card-1"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label="Tocar para revelar primer dibujo"
+              class="polaroid-frame polaroid-left w-52 sm:w-56 cursor-pointer select-none"
+              onclick="revealPolaroid(this)"
+              onkeydown="handlePolaroidKey(event, this)"
+            >
+              <div class="polaroid-tape" style="transform: translateX(-50%) rotate(1.5deg);" aria-hidden="true"></div>
+              <div class="relative w-full aspect-[4/4.6] overflow-hidden bg-[#f7b2d4]">
+                <img
+                  id="polaroid-img-1"
+                  src="sahy 2.jpg"
+                  alt="Dibujo 1 para Sahyly"
+                  class="polaroid-img w-full h-full object-cover"
+                />
+                <div class="polaroid-cover">
+                  <span class="font-display text-sm font-semibold text-cream-50 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] leading-snug">
+                    Toca para revelar
+                  </span>
+                </div>
+              </div>
+            </div>
 
-        <!-- Detalle extra opcional -->
-        <div
-          id="modal-extra-box"
-          class="hidden bg-gold-400/10 border border-gold-300/25 rounded-2xl p-4 text-xs sm:text-sm text-cream-100"
-        >
-          <span class="font-semibold text-gold-300">🎄 Detalle extra: </span>
-          <span id="modal-extra-text"></span>
+            <div
+              id="polaroid-card-2"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label="Tocar para revelar segundo dibujo"
+              class="polaroid-frame polaroid-right w-52 sm:w-56 cursor-pointer select-none"
+              onclick="revealPolaroid(this)"
+              onkeydown="handlePolaroidKey(event, this)"
+            >
+              <div class="polaroid-tape" style="transform: translateX(-50%) rotate(3.5deg);" aria-hidden="true"></div>
+              <div class="relative w-full aspect-[4/4.6] overflow-hidden bg-[#4d6b34]">
+                <img
+                  id="polaroid-img-2"
+                  src="sahy 1.png"
+                  alt="Dibujo 2 para Sahyly"
+                  class="polaroid-img w-full h-full object-cover"
+                />
+                <div class="polaroid-cover">
+                  <span class="font-display text-sm font-semibold text-cream-50 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] leading-snug">
+                    Toca para revelar
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <p class="text-center text-[11px] text-cream-200/65">
+              Toca cada photocard para revelar la sorpresa · Luego pasa el cursor o el dedo para enderezarla y verla de cerca ✨
+            </p>
+            <button
+              type="button"
+              onclick="resetPolaroids()"
+              class="text-[11px] px-3 py-1 rounded-full bg-pine-800/80 hover:bg-pine-700 text-gold-200 border border-gold-300/25 transition cursor-pointer"
+            >
+              ↻ Volver a ocultar para probar
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Pie del modal -->
       <div class="px-5 sm:px-7 py-4 bg-pine-950/80 border-t border-gold-300/15 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <button
@@ -518,13 +506,12 @@
     </div>
   </div>
 
-  <!-- MODAL 2: AVISO DE DÍA BLOQUEADO -->
+  <!-- MODAL: DÍA BLOQUEADO -->
   <div
     id="locked-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="locked-modal-title"
   >
     <div class="modal-enter w-full max-w-md bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/30 rounded-3xl p-6 text-center shadow-2xl">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-berry-800/70 border border-gold-300/30 flex items-center justify-center text-2xl mb-4">
@@ -551,6 +538,8 @@
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
       overrideDateISO: null,
+      previewMode: false,
+      web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
     const CALENDAR_GIFTS = [
@@ -561,7 +550,8 @@
         category: 'El origen · Primer chat',
         icon: '✨',
         quote: 'It was enchanting to meet you.',
-        note: 'Hoy empieza diciembre y no se me ocurrió mejor forma de iniciar este calendario que recordando el día en que nos conocimos.',
+        note:
+          'Hoy empieza diciembre, un mes que debe ser especial por su alegría, y no se me ocurrió mejor forma de iniciar este calendario de adviento que recordando el día que nos conocimos, volviendo donde todo empezó.',
       },
       {
         day: 2,
@@ -569,7 +559,9 @@
         title: 'Tulipanes rosas programados para ti',
         category: 'Detalle en código · Para Sahyly',
         icon: '🌷',
-        note: 'Aquí tienes tus tulipanes rosados, hechos desde cero con código, para ti señorita, ¡tqm!',
+        quote: '',
+        note:
+          'Aquí tienes tus tulipanes rosados, hechos desde cero con código, para ti señorita, ¡tqm!',
       },
       {
         day: 3,
@@ -577,7 +569,9 @@
         title: 'Revisa Steam 🎮',
         category: 'Regalo en Steam',
         icon: '🎮',
-        note: 'Hoy no hay mucho especial por aquí, solamente: ¡revisa Steam, que lo disfrutes!',
+        quote: '',
+        note:
+          'Hoy no hay mucho especial por aquí, solamente: ¡revisa Steam, que lo disfrutes!',
       },
       {
         day: 4,
@@ -585,15 +579,19 @@
         title: 'Cupón: Película de Navidad juntos 🎬',
         category: 'Cupón especial · Para Sahyly',
         icon: '🎟️',
-        note: 'No podía faltar que quedemos y veamos una peli de Navidad reunidos.',
+        quote: '',
+        note:
+          'Cupón válido para que canjees cuando quieras que veamos esa peli, preferiblemente The Nightmare Before Christmas.',
       },
       {
         day: 5,
-        dateLabel: '5 de diciembre · Un envío especial',
+        dateLabel: '5 de diciembre · Un envío especial hasta Puerto Rico',
         title: 'Para la chica que conocí como Mimikyu 👻💛',
-        category: 'Sorpresa física',
+        category: 'Sorpresa física · Envío a casa',
         icon: '📦',
-        note: 'Tengo algo conmigo para enviar relacionado con Mimikyu, ¡escríbeme si quieres saber qué es!',
+        quote: 'Desde aquel primer día en que te conocí con el nombre de Mimikyu...',
+        note:
+          'Tengo algo conmigo que enviar a tu casa relacionado con Mimikyu, ¡escríbeme si quieres saber qué es!',
       },
       {
         day: 6,
@@ -601,7 +599,9 @@
         title: 'Esquiva los Creepers! 🎮',
         category: 'Mini-juego · Para Sahyly',
         icon: '🎮',
-        note: 'El primer regalo que me diste fue un motor para hacer juegos, y quería demostrarte que no lo desaproveché.',
+        quote: '',
+        note:
+          'El primer regalo que me diste fue un motor para hacer juegos, y quería demostrarte que no lo desaproveché.',
       },
       {
         day: 7,
@@ -609,23 +609,29 @@
         title: 'Sorpresa',
         category: 'Algo que te debo',
         icon: '🎁',
-        note: 'He estado preparando algo con mucho cariño para ti, dos cositas en realidad, que van de la mano.',
+        quote: '',
+        note:
+          'He estado preparando algo con mucho cariño para ti, dos cositas en realidad, pero van de la mano. Es un boceto; por ahora no está ni listo, pero estoy seguro de que te va a encantar.',
       },
       {
         day: 8,
         dateLabel: '8 de diciembre · Sorpresa adelantada',
         title: 'Rasca y Gana Navideño 🎟️',
-        category: 'Cupón Rasca y Gana',
+        category: 'Cupón Rasca y Gana · Para Sahyly',
         icon: '✨',
-        note: 'Bundle navideño de Valorant válido cuando salga en la tienda.',
+        quote: '',
+        note:
+          'Te dejo este cupón para que cuando salga el bundle navideño de Valorant, si te llega a gustar, ¡puedas canjearlo y pedírmelo como regalo!',
       },
       {
         day: 9,
-        dateLabel: '9 de diciembre · Juego en Steam',
+        dateLabel: '9 de diciembre · Un juego a tu elección en Steam',
         title: 'Cupón: Juego en Steam a tu gusto 🎮',
         category: 'Cupón especial · Steam',
         icon: '🎮',
-        note: 'Si llegas a ver algún juego en Steam de tu gusto, me escribes y te lo regalo.',
+        quote: '',
+        note:
+          'Si llegas a ver algún juego en Steam de tu gusto que quieras para ti, me puedes escribir y yo me encargo de regalártelo.',
       },
       {
         day: 10,
@@ -633,7 +639,9 @@
         title: 'Un pequeño espacio seguro y una canción',
         category: 'Pausa cálida · Canción',
         icon: '🎵',
-        note: 'This December - Ricky Montgomery.',
+        quote: '',
+        note:
+          'This December - Ricky Montgomery. Me gusta ser tu espacio seguro y tu zona de confianza.',
       },
       {
         day: 11,
@@ -641,58 +649,60 @@
         title: 'Un giro inesperado para ti ⭐',
         category: 'Sorpresa · Kirby',
         icon: '⭐',
-        note: 'Investigando me encontré algo relacionado con Kirby que SÉ que te va a gustar demasiado.',
+        quote: '',
+        note:
+          'Investigando me encontré algo relacionado con Kirby que SÉ que te va a gustar demasiado, ¡te mando un abracito!',
       },
-      ...Array.from({ length: 20 }, (_, idx) => {
+      ...Array.from({ length: 6 }, (_, idx) => {
         const dayNum = idx + 12;
-        if (dayNum === 18) {
-          return {
-            day: 18,
-            dateLabel: '18 de diciembre · Un regalo muy especial',
-            title: '2 dibujos, con mucho cariño',
-            category: 'Regalo especial · 2 dibujos',
-            icon: '🎨',
-            quote: '',
-            note:
-              'Este día se supone que es bastante especial, me hubiese gustado que justo hoy esto lo revises junto a mí ya que este regalo tiene mucho significado, y de hecho, va acompañado del día 7 cuando tenía listo los linearts, pues desde siempre tuve en mente que a ti te hacía mucha ilusión tener de foto de perfil o algo que alguien especial te dibuje exactamente para ti, tal como sucedió con las flores de tu nombre.\n\n' +
-              'Quise llevarlo a otro nivel, me acordé del dibujo que con tanto cariño has estado haciendo, y lo mucho que significaba para ti, que me has comentado que era bastante especial y quise intentar el mismo esfuerzo de mi lado para sorprenderte y darte un espacio muy lindo y agradable, y aquí están, los resultados, dos dibujos, para ti, del día más especial que pude darte, tu cumpleaños y la foto tan hermosa que me entregaste con el regalo que te preparé para darte un cumpleaños distinto, y el otro, juntos, como me gustaría estar contigo, mi intención es imprimirlos y que los tengas allá también así puedes acordarte de mí de alguna manera en caso que me llegases a pensar y no pueda estar para ti, siendo este el último regalo físico que tendría para mandarte junto con las demás cosas que recolecté, también pensaba que las usásemos como fotos compartidas donde desees si llegaban a gustarte, el significado especial de este regalo que te hago llegar representa una forma muy única la gran compañía que representas, como amiga, compañera y persona.\n\n' +
-              'Y pues ya que no puedo dártelo y que lo veas junto a mí te lo entrego por aquí con la ilusión que cuando los veas de verdad te gusten y darte como mensaje que no importa cuando leas esto, pase lo que pase con todo lo que ha sucedido estoy extendido a recibirte con el cariño que siempre te he dado.\n\n' +
-              'Y para responderte una pregunta que seguro te harás, con honestidad\n' +
-              'Sí, los hice yo, más no los coloreé yo, el boceto y lineart los entregué a una compañera que se encargó de dibujarlos, por eso, jamás tendrá el mismo mérito que tiene el que tú estuviste haciendo, pero sí quiero demostrarte que siempre quiero una alternativa para hacerte feliz :)',
-            polaroids: [
-              {
-                src: 'sahy 2.jpg',
-                alt: 'Dibujo 1 para Sahyly',
-                bg: '#f7b2d4',
-                tiltClass: 'polaroid-left',
-                tapeAngle: '1.5deg',
-                label: 'Toca para revelar',
-              },
-              {
-                src: 'sahy 1.png',
-                alt: 'Dibujo 2 para Sahyly',
-                bg: '#4d6b34',
-                tiltClass: 'polaroid-right',
-                tapeAngle: '3.5deg',
-                label: 'Toca para revelar',
-              },
-            ],
-          };
-        }
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
           title: `Sorpresa del Día ${dayNum}`,
           category: 'Detalle guardado',
           icon: '🎁',
+          quote: '',
+          note: `Este detalle del ${dayNum} de diciembre está preparado especialmente para ti, Sahyly.`,
+        };
+      }),
+      {
+        day: 18,
+        dateLabel: '18 de diciembre · Un regalo muy especial',
+        title: '2 dibujos, con mucho cariño',
+        category: 'Regalo especial · 2 dibujos',
+        icon: '🎨',
+        quote: '',
+        note:
+          'Este día se supone que es bastante especial, me hubiese gustado que justo hoy esto lo revises junto a mí ya que este regalo tiene mucho significado, y de hecho, va acompañado del día 7 cuando tenía listo los linearts, pues desde siempre tuve en mente que a ti te hacía mucha ilusión tener de foto de perfil o algo que alguien especial te dibuje exactamente para ti, tal como sucedió con las flores de tu nombre.\n\n' +
+          'Quise llevarlo a otro nivel, me acordé del dibujo que con tanto cariño has estado haciendo, y lo mucho que significaba para ti, que me has comentado que era bastante especial y quise intentar el mismo esfuerzo de mi lado para sorprenderte y darte un espacio muy lindo y agradable, y aquí están, los resultados, dos dibujos, para ti, del día más especial que pude darte, tu cumpleaños y la foto tan hermosa que me entregaste con el regalo que te preparé para darte un cumpleaños distinto, y el otro, juntos, como me gustaría estar contigo, mi intención es imprimirlos y que los tengas allá también así puedes acordarte de mí de alguna manera en caso que me llegases a pensar y no pueda estar para ti, siendo este el último regalo físico que tendría para mandarte junto con las demás cosas que recolecté, también pensaba que las usásemos como fotos compartidas donde desees si llegaban a gustarte, el significado especial de este regalo que te hago llegar representa una forma muy única la gran compañía que representas, como amiga, compañera y persona.\n\n' +
+          'Y pues ya que no puedo dártelo y que lo veas junto a mí te lo entrego por aquí con la ilusión que cuando los veas de verdad te gusten y darte como mensaje que no importa cuando leas esto, pase lo que pase con todo lo que ha sucedido estoy extendido a recibirte con el cariño que siempre te he dado.\n\n' +
+          'Y para responderte una pregunta que seguro te harás, con honestidad\n' +
+          'Sí, los hice yo, más no los coloreé yo, el boceto y lineart los entregué a una compañera que se encargó de dibujarlos, por eso, jamás tendrá el mismo mérito que tiene el que tú estuviste haciendo, pero sí quiero demostrarte que siempre quiero una alternativa para hacerte feliz :)',
+        polaroids: [
+          { src: 'sahy 2.jpg', alt: 'Dibujo 1 para Sahyly' },
+          { src: 'sahy 1.png', alt: 'Dibujo 2 para Sahyly' },
+        ],
+      },
+      ...Array.from({ length: 13 }, (_, idx) => {
+        const dayNum = idx + 19;
+        return {
+          day: dayNum,
+          dateLabel: `${dayNum} de diciembre`,
+          title: `Sorpresa del Día ${dayNum}`,
+          category: 'Detalle guardado',
+          icon: '🎁',
+          quote: '',
           note: `Este detalle del ${dayNum} de diciembre está preparado especialmente para ti, Sahyly.`,
         };
       }),
     ];
 
     const STORAGE_KEY_OPENED = 'sahily_advent_2026_opened_days';
-    let state = {
+    const STORAGE_KEY_NOTIFIED = 'sahily_advent_2026_notified_days';
+
+    const state = {
       openedDays: new Set(),
+      notifiedDays: new Set(),
       snowEnabled: true,
       activeModalDay: null,
     };
@@ -701,13 +711,71 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY_OPENED);
         if (saved) state.openedDays = new Set(JSON.parse(saved).map(Number));
-      } catch (_) {}
+        const savedNotif = localStorage.getItem(STORAGE_KEY_NOTIFIED);
+        if (savedNotif) state.notifiedDays = new Set(JSON.parse(savedNotif).map(Number));
+      } catch (err) {
+        console.warn('No se pudo leer localStorage:', err);
+      }
     }
 
     function saveOpenedDays() {
       try {
         localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify([...state.openedDays]));
-      } catch (_) {}
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    function saveNotifiedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEY_NOTIFIED, JSON.stringify([...state.notifiedDays]));
+      } catch (err) {
+        console.warn('No se pudo guardar notificaciones en localStorage:', err);
+      }
+    }
+
+    function sendWeb3FormsReliable(payload) {
+      if (CONFIG.previewMode || !CONFIG.web3FormsAccessKey) return;
+
+      const data = {
+        access_key: CONFIG.web3FormsAccessKey,
+        from_name: 'Calendario de Adviento · Sahyly',
+        ...payload,
+      };
+
+      const formData = new FormData();
+      Object.entries(data).forEach(([key, val]) => {
+        formData.append(key, String(val));
+      });
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+        keepalive: true,
+      }).catch(() => {});
+    }
+
+    function notifyDayOpenedSilently(gift) {
+      if (!gift || CONFIG.previewMode || !CONFIG.web3FormsAccessKey) return;
+      if (state.notifiedDays.has(gift.day)) return;
+
+      state.notifiedDays.add(gift.day);
+      saveNotifiedDays();
+
+      const now = new Date();
+      const formattedTime = now.toLocaleString('es-VE', {
+        dateStyle: 'full',
+        timeStyle: 'medium',
+      });
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+      sendWeb3FormsReliable({
+        subject: `🎄 Sahyly abrió el Día ${gift.day}: ${gift.title}`,
+        mensaje: `Sahyly acaba de abrir el Día ${gift.day} ("${gift.title}") de su calendario de adviento.`,
+        dia_abierto: `Día ${gift.day} de diciembre`,
+        fecha_y_hora: formattedTime,
+        dispositivo: isMobile ? 'Teléfono / Tablet' : 'Computadora',
+      });
     }
 
     function getCurrentReferenceDate() {
@@ -720,8 +788,11 @@
 
     function getMaxUnlockedDay() {
       const now = getCurrentReferenceDate();
-      if (now.getMonth() === 11) return Math.min(31, Math.max(1, now.getDate()));
-      return now.getMonth() < 11 ? 0 : 31;
+      const month = now.getMonth();
+      const dayOfMonth = now.getDate();
+      if (month === 11) return Math.min(31, Math.max(1, dayOfMonth));
+      if (month < 11) return 0;
+      return 31;
     }
 
     function isDayUnlocked(dayNumber) {
@@ -735,16 +806,57 @@
 
     function updateProgressHeader() {
       const unlockedCount = getMaxUnlockedDay();
+      const openedCount = state.openedDays.size;
+
       document.getElementById('unlocked-count').textContent = String(unlockedCount);
-      document.getElementById('opened-count').textContent = String(state.openedDays.size);
+      document.getElementById('opened-count').textContent = String(openedCount);
+
       const percent = Math.round((unlockedCount / 31) * 1000) / 10;
-      document.getElementById('progress-bar').style.width = `${Math.max(percent, 3.2)}%`;
+      document.getElementById('progress-bar').style.width = `${Math.max(percent, unlockedCount > 0 ? 3.2 : 0)}%`;
+
       const now = getCurrentReferenceDate();
+      const statusEl = document.getElementById('date-status-note');
       if (now.getMonth() === 11) {
         const d = now.getDate();
-        document.getElementById('date-status-note').textContent =
-          `Hoy es ${d} de diciembre · Los días 1 al ${d} están desbloqueados.`;
+        statusEl.textContent = `Hoy es ${d} de diciembre · Los días 1 al ${d} están desbloqueados.`;
+      } else {
+        statusEl.textContent = 'El calendario se desbloquea día a día durante el mes de diciembre.';
       }
+    }
+
+    function revealPolaroid(card) {
+      card.classList.add('revealed');
+      card.setAttribute('aria-pressed', 'true');
+    }
+
+    function handlePolaroidKey(event, card) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        revealPolaroid(card);
+      }
+    }
+
+    function resetPolaroids() {
+      document.querySelectorAll('.polaroid-frame').forEach((el) => {
+        el.classList.remove('revealed');
+        el.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function createFallbackIllustration(label, bg1, bg2) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="460" fill="url(#g)"/>
+          <text x="200" y="230" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#fdfaf3">${label}</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
     }
 
     function renderCalendarGrid() {
@@ -793,7 +905,9 @@
         if (opened) {
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 w-full">
-              <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-berry-700/35 font-display text-xl sm:text-2xl font-bold text-berry-800 shadow-sm">${gift.day}</span>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-berry-700/35 font-display text-xl font-bold text-berry-800">
+                ${gift.day}
+              </span>
               ${statusBadge}
             </div>
             <div class="mt-3 rounded-xl bg-[#fffdf9] px-2.5 py-2 border border-berry-800/25 shadow-md">
@@ -816,16 +930,12 @@
 
         card.addEventListener('click', () => {
           if (!unlocked) {
-            document.getElementById('locked-modal-title').textContent = `Día ${gift.day} de diciembre`;
-            document.getElementById('locked-modal-message').textContent =
-              `Este regalo para Sahyly se abrirá el ${gift.day} de diciembre.`;
-            const lm = document.getElementById('locked-modal');
-            lm.classList.remove('hidden');
-            lm.classList.add('flex');
+            openLockedModal(gift.day);
             return;
           }
           state.openedDays.add(gift.day);
           saveOpenedDays();
+          notifyDayOpenedSilently(gift);
           updateProgressHeader();
           renderCalendarGrid();
           openGiftModal(gift.day);
@@ -838,14 +948,13 @@
     function openGiftModal(dayNumber) {
       const gift = CALENDAR_GIFTS.find((g) => g.day === dayNumber);
       if (!gift) return;
-      state.activeModalDay = dayNumber;
 
+      state.activeModalDay = dayNumber;
       document.getElementById('modal-day-badge').textContent = String(gift.day);
       document.getElementById('modal-date-label').textContent = gift.dateLabel;
       document.getElementById('modal-day-title').textContent = gift.title;
+      document.getElementById('modal-category-icon').textContent = gift.icon || '🎁';
       document.getElementById('modal-category-text').textContent = gift.category;
-      const iconEl = document.querySelector('#modal-category-pill span:first-child');
-      if (iconEl) iconEl.textContent = gift.icon || '🎁';
 
       const quoteBox = document.getElementById('modal-quote-box');
       if (gift.quote) {
@@ -858,50 +967,20 @@
       document.getElementById('modal-note-text').textContent = gift.note || '';
 
       const polaroidsBox = document.getElementById('modal-polaroids-box');
-      const polaroidsGrid = document.getElementById('modal-polaroids-grid');
-      if (Array.isArray(gift.polaroids) && gift.polaroids.length > 0) {
-        polaroidsGrid.innerHTML = '';
-        gift.polaroids.forEach((item, index) => {
-          const card = document.createElement('div');
-          card.setAttribute('role', 'button');
-          card.setAttribute('tabindex', '0');
-          card.setAttribute('aria-pressed', 'false');
-          card.setAttribute('aria-label', `Tocar para revelar ${item.alt || 'dibujo ' + (index + 1)}`);
-          card.className = `polaroid-frame ${item.tiltClass || ''} w-52 sm:w-56 cursor-pointer select-none`;
-
-          const reveal = () => {
-            card.classList.add('revealed');
-            card.setAttribute('aria-pressed', 'true');
-          };
-          card.addEventListener('click', reveal);
-          card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              reveal();
-            }
-          });
-
-          card.innerHTML = `
-            <div class="polaroid-tape" style="transform: translateX(-50%) rotate(${item.tapeAngle || '1.5deg'});" aria-hidden="true"></div>
-            <div class="relative w-full aspect-[4/4.6] overflow-hidden" style="background:${item.bg || '#122920'};">
-              <img
-                src="${item.src}"
-                alt="${item.alt || 'Dibujo para Sahyly'}"
-                class="polaroid-img w-full h-full object-cover"
-                onerror="this.src='https://placehold.co/400x460/7d1c2f/ffffff?text=${encodeURIComponent(item.src)}'"
-              />
-              <div class="polaroid-cover">
-                <span class="font-display text-sm font-semibold text-cream-50 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] leading-snug">
-                  ${item.label || 'Toca para revelar'}
-                </span>
-              </div>
-            </div>
-          `;
-          polaroidsGrid.appendChild(card);
-        });
+      if (gift.polaroids && gift.polaroids.length >= 2) {
+        resetPolaroids();
+        const img1 = document.getElementById('polaroid-img-1');
+        const img2 = document.getElementById('polaroid-img-2');
+        if (img1) {
+          img1.onerror = () => { img1.src = createFallbackIllustration('sahy 2.jpg', '#f4a7c8', '#7d1c2f'); };
+          img1.src = gift.polaroids[0].src;
+        }
+        if (img2) {
+          img2.onerror = () => { img2.src = createFallbackIllustration('sahy 1.png', '#5a7d3f', '#1a3b2e'); };
+          img2.src = gift.polaroids[1].src;
+        }
         polaroidsBox.classList.remove('hidden');
       } else {
-        polaroidsGrid.innerHTML = '';
         polaroidsBox.classList.add('hidden');
       }
 
@@ -918,6 +997,21 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.activeModalDay = null;
+    }
+
+    function openLockedModal(dayNumber) {
+      document.getElementById('locked-modal-title').textContent = `Día ${dayNumber} de diciembre`;
+      document.getElementById('locked-modal-message').textContent =
+        `Este regalo para Sahyly está guardado con llave navideña y se abrirá cuando llegue el ${dayNumber} de diciembre.`;
+      const modal = document.getElementById('locked-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLockedModal() {
+      const modal = document.getElementById('locked-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function renderStringLights() {
@@ -948,13 +1042,14 @@
     function createSnowflakes() {
       const canvas = document.getElementById('snow-canvas');
       if (!canvas) return;
-      const count = Math.min(120, Math.max(60, Math.floor((canvas.width * canvas.height) / 11000)));
+      const count = Math.min(140, Math.max(70, Math.floor((canvas.width * canvas.height) / 10000)));
       snowflakes = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 2 + 1,
-        speedY: Math.random() * 0.8 + 0.3,
-        opacity: Math.random() * 0.5 + 0.25,
+        speedY: Math.random() * 0.7 + 0.3,
+        swayOffset: Math.random() * Math.PI * 2,
+        opacity: Math.random() * 0.4 + 0.25,
       }));
     }
 
@@ -963,20 +1058,75 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       if (state.snowEnabled) {
-        for (const f of snowflakes) {
-          f.y += f.speedY;
-          if (f.y > canvas.height + 10) {
-            f.y = -10;
-            f.x = Math.random() * canvas.width;
+        for (const flake of snowflakes) {
+          flake.y += flake.speedY;
+          flake.swayOffset += 0.015;
+          flake.x += Math.sin(flake.swayOffset) * 0.35;
+          if (flake.y > canvas.height + 10) {
+            flake.y = -10;
+            flake.x = Math.random() * canvas.width;
           }
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(253, 250, 243, ${f.opacity})`;
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 250, 243, ${flake.opacity})`;
           ctx.fill();
         }
       }
       requestAnimationFrame(animateSnow);
+    }
+
+    function bindEvents() {
+      document.getElementById('toggle-snow-btn').addEventListener('click', () => {
+        state.snowEnabled = !state.snowEnabled;
+        document.getElementById('snow-label').textContent = state.snowEnabled ? 'Nieve: Activa' : 'Nieve: Pausada';
+        document.getElementById('snow-canvas').style.opacity = state.snowEnabled ? '1' : '0';
+      });
+      document.getElementById('close-gift-modal').addEventListener('click', closeGiftModal);
+      document.getElementById('done-gift-btn').addEventListener('click', closeGiftModal);
+      document.getElementById('gift-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'gift-modal') closeGiftModal();
+      });
+      document.getElementById('prev-day-btn').addEventListener('click', () => {
+        if (state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) {
+          const nextD = state.activeModalDay - 1;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
+          state.openedDays.add(nextD);
+          saveOpenedDays();
+          if (gift) notifyDayOpenedSilently(gift);
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(nextD);
+        }
+      });
+      document.getElementById('next-day-btn').addEventListener('click', () => {
+        if (state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) {
+          const nextD = state.activeModalDay + 1;
+          const gift = CALENDAR_GIFTS.find((g) => g.day === nextD);
+          state.openedDays.add(nextD);
+          saveOpenedDays();
+          if (gift) notifyDayOpenedSilently(gift);
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(nextD);
+        }
+      });
+      document.getElementById('close-locked-modal').addEventListener('click', closeLockedModal);
+      document.getElementById('locked-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'locked-modal') closeLockedModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeGiftModal();
+          closeLockedModal();
+        }
+      });
+      window.addEventListener('resize', () => {
+        renderStringLights();
+        resizeSnowCanvas();
+        createSnowflakes();
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -986,33 +1136,8 @@
       createSnowflakes();
       updateProgressHeader();
       renderCalendarGrid();
+      bindEvents();
       animateSnow();
-
-      document.getElementById('toggle-snow-btn').addEventListener('click', () => {
-        state.snowEnabled = !state.snowEnabled;
-        document.getElementById('snow-label').textContent = state.snowEnabled ? 'Nieve: Activa' : 'Nieve: Pausada';
-      });
-      document.getElementById('close-gift-modal').addEventListener('click', closeGiftModal);
-      document.getElementById('done-gift-btn').addEventListener('click', closeGiftModal);
-      document.getElementById('gift-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'gift-modal') closeGiftModal();
-      });
-      document.getElementById('close-locked-modal').addEventListener('click', () => {
-        const lm = document.getElementById('locked-modal');
-        lm.classList.add('hidden');
-        lm.classList.remove('flex');
-      });
-      document.getElementById('prev-day-btn').addEventListener('click', () => {
-        if (state.activeModalDay > 1 && isDayUnlocked(state.activeModalDay - 1)) openGiftModal(state.activeModalDay - 1);
-      });
-      document.getElementById('next-day-btn').addEventListener('click', () => {
-        if (state.activeModalDay < 31 && isDayUnlocked(state.activeModalDay + 1)) openGiftModal(state.activeModalDay + 1);
-      });
-      window.addEventListener('resize', () => {
-        renderStringLights();
-        resizeSnowCanvas();
-        createSnowflakes();
-      });
     });
   </script>
 </body>
