@@ -1536,7 +1536,6 @@
     function notifyDayOpenedSilently(gift) {
       if (CONFIG.previewMode) return;
       if (!CONFIG.web3FormsAccessKey) return;
-      if (state.notifiedDays.has(gift.day)) return;
 
       const now = new Date();
       const formattedTime = now.toLocaleString('es-VE', {
@@ -1552,27 +1551,6 @@
         dia_abierto: `Día ${gift.day} de diciembre`,
         fecha_y_hora: formattedTime,
         dispositivo: deviceType,
-      });
-
-      state.notifiedDays.add(gift.day);
-      saveNotifiedDays();
-    }
-
-    function notifyCouponRedeemedSilently(gift) {
-      if (CONFIG.previewMode) return;
-      if (!CONFIG.web3FormsAccessKey) return;
-
-      const now = new Date();
-      const formattedTime = now.toLocaleString('es-VE', {
-        dateStyle: 'full',
-        timeStyle: 'medium',
-      });
-
-      sendWeb3FormsReliable({
-        subject: `🎟️ ¡Sahyly canjeó el cupón del Día ${gift.day}!`,
-        mensaje: `Sahyly presionó "Canjear cupón" en el Día ${gift.day} ("${gift.coupon?.title || gift.scratchCard?.title || gift.title}").`,
-        cupon: gift.coupon?.code || gift.scratchCard?.code || `Día ${gift.day}`,
-        fecha_y_hora: formattedTime,
       });
     }
 
