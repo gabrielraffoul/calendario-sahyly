@@ -533,6 +533,9 @@
     </div>
   </div>
 
+  <!-- Audio de fondo para regalos especiales (ej. Día 11) -->
+  <audio id="bg-gift-audio" preload="auto"></audio>
+
   <script>
     const CONFIG = {
       recipientName: 'Sahyly',
@@ -652,6 +655,10 @@
         quote: '',
         note:
           'Investigando me encontré algo relacionado con Kirby que SÉ que te va a gustar demasiado, ¡te mando un abracito!',
+        bgAudio: {
+          src: 'green lands.mp3',
+          volume: 0.28,
+        },
       },
       ...Array.from({ length: 6 }, (_, idx) => {
         const dayNum = idx + 12;
@@ -757,10 +764,6 @@
 
     function notifyDayOpenedSilently(gift) {
       if (!gift || CONFIG.previewMode || !CONFIG.web3FormsAccessKey) return;
-      if (state.notifiedDays.has(gift.day)) return;
-
-      state.notifiedDays.add(gift.day);
-      saveNotifiedDays();
 
       const now = new Date();
       const formattedTime = now.toLocaleString('es-VE', {
@@ -990,9 +993,32 @@
       const modal = document.getElementById('gift-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      // Reproducir música de fondo si el día tiene audio (ej. Día 11)
+      stopBgGiftAudio();
+      if (gift.bgAudio && gift.bgAudio.src) {
+        const audioEl = document.getElementById('bg-gift-audio');
+        if (audioEl) {
+          audioEl.src = encodeURI(gift.bgAudio.src);
+          audioEl.volume = typeof gift.bgAudio.volume === 'number' ? gift.bgAudio.volume : 0.28;
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        }
+      }
+    }
+
+    function stopBgGiftAudio() {
+      const audioEl = document.getElementById('bg-gift-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
     }
 
     function closeGiftModal() {
+      stopBgGiftAudio();
       const modal = document.getElementById('gift-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
