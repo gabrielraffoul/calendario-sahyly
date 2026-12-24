@@ -168,6 +168,16 @@
       transition: opacity 0.4s ease;
     }
 
+    /* Confeti del Día 25 a pantalla completa */
+    #day25-confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
     /* Animación suave de entrada para modales */
     @keyframes modalFadeIn {
       from {
@@ -182,6 +192,42 @@
 
     .modal-enter {
       animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Flotación suave y estrellitas del Día 25 · Cinnamoroll Navideño */
+    @keyframes cinnaDay25Float {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.2deg);
+      }
+      50% {
+        transform: translateY(-9px) rotate(1.2deg);
+      }
+    }
+
+    .cinna-day25-float {
+      animation: cinnaDay25Float 4.2s ease-in-out infinite;
+      filter: drop-shadow(0 14px 20px rgba(3, 105, 161, 0.22));
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12);
+      }
+    }
+
+    .star-twinkle {
+      transform-origin: center;
+      animation: starTwinkle 2.6s ease-in-out infinite;
+    }
+
+    .star-twinkle-delay {
+      transform-origin: center;
+      animation: starTwinkle 3.1s ease-in-out 0.9s infinite;
     }
 
     /* Cinta adhesiva realista tipo washi tape para Polaroids (Día 18) */
@@ -299,7 +345,17 @@
     </div>
 
     <!-- Barra superior de controles sutiles -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-end">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-end gap-2">
+      <button
+        id="quick-day25-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-[#9e243c] via-[#dc2626] to-[#9e243c] hover:from-[#b91c1c] hover:to-[#ef4444] text-[#fffdf9] border border-gold-200/70 shadow-md transition cursor-pointer"
+        title="Abrir directamente el modal rediseñado del Día 25"
+      >
+        <span>🎄</span>
+        <span>Ver Día 25</span>
+      </button>
+
       <button
         id="toggle-snow-btn"
         type="button"
@@ -470,7 +526,7 @@
         </div>
 
         <p id="date-status-note" class="mt-2.5 text-xs text-cream-200/70">
-          Hoy es 1 de diciembre · El Día 1 ya está listo para abrirse.
+          Hoy es 25 de diciembre · Los días 1 al 25 están desbloqueados.
         </p>
       </div>
     </div>
@@ -550,7 +606,10 @@
       class="modal-enter relative w-full max-w-2xl bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/35 rounded-3xl shadow-2xl overflow-hidden my-auto"
     >
       <!-- Banda superior decorativa -->
-      <div class="bg-gradient-to-r from-berry-800 via-berry-700 to-berry-800 px-5 sm:px-7 py-4 border-b border-gold-300/25 flex items-center justify-between gap-4">
+      <div
+        id="gift-modal-header"
+        class="bg-gradient-to-r from-berry-800 via-berry-700 to-berry-800 px-5 sm:px-7 py-4 border-b border-gold-300/25 flex items-center justify-between gap-4"
+      >
         <div class="flex items-center gap-3">
           <span
             id="modal-day-badge"
@@ -578,8 +637,8 @@
         </button>
       </div>
 
-      <!-- Cuerpo del regalo -->
-      <div class="p-5 sm:p-7 space-y-5 max-h-[78vh] overflow-y-auto">
+      <!-- Cuerpo estándar del regalo (Días 1 al 24 y 26 al 31) -->
+      <div id="modal-standard-body" class="p-5 sm:p-7 space-y-5 max-h-[78vh] overflow-y-auto">
         <!-- Categoría / Tipo de recuerdo -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span
@@ -1019,6 +1078,113 @@
         </div>
       </div>
 
+      <!-- Cuerpo especial del Día 25 (Cinnamoroll Navideño) -->
+      <div id="modal-day25-full" class="hidden bg-gradient-to-b from-[#e0f2fe] via-[#f0f9ff] to-[#fffdf9] text-slate-700 max-h-[78vh] overflow-y-auto">
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- Escena ilustrada en fondo cielo pastel con destellos dorados y copos celestes -->
+          <section class="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#cdeafc] via-[#e0f2fe] to-[#fffdf9] border border-[#bae6fd] shadow-inner p-4 sm:p-6 flex flex-col items-center justify-center gap-3">
+            <div class="absolute top-3 left-4 text-[#e2b847] text-sm select-none star-twinkle">✦</div>
+            <div class="absolute top-6 right-6 text-[#e2b847] text-base select-none star-twinkle-delay">✧</div>
+            <div class="absolute bottom-4 left-6 text-[#38bdf8] text-xs select-none star-twinkle-delay">❄</div>
+            <div class="absolute bottom-5 right-5 text-[#38bdf8] text-xs select-none star-twinkle">❄</div>
+
+            <div class="flex flex-col items-center justify-center cinna-day25-float">
+              <svg
+                viewBox="0 0 320 240"
+                class="w-64 sm:w-72 h-auto mx-auto overflow-visible"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Cinnamoroll navideño flotando"
+              >
+                <!-- Destellos dorados y celestes -->
+                <g fill="#e2b847">
+                  <path class="star-twinkle" d="M46 56 L49 65 L58 68 L49 71 L46 80 L43 71 L34 68 L43 65 Z" />
+                  <path class="star-twinkle-delay" d="M276 48 L278.5 55.5 L286 58 L278.5 60.5 L276 68 L273.5 60.5 L266 58 L273.5 55.5 Z" />
+                  <circle cx="80" cy="36" r="3" opacity="0.85" />
+                  <circle cx="248" cy="34" r="2.6" opacity="0.8" />
+                  <circle cx="292" cy="118" r="3.2" fill="#7dd3fc" opacity="0.9" />
+                  <circle cx="30" cy="126" r="2.8" fill="#7dd3fc" opacity="0.9" />
+                </g>
+
+                <!-- Imagen real si está en la carpeta -->
+                <image
+                  id="day25-cinna-img"
+                  href="cinamonroll.png"
+                  x="20"
+                  y="10"
+                  width="280"
+                  height="220"
+                  preserveAspectRatio="xMidYMid meet"
+                />
+
+                <!-- Fallback SVG adorable de Cinnamoroll si cinamonroll.png no carga -->
+                <g id="day25-cinna-fallback" class="hidden" transform="translate(160, 128)">
+                  <!-- Orejas largas -->
+                  <ellipse cx="-66" cy="4" rx="38" ry="17" transform="rotate(-14 -66 4)" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.6" />
+                  <ellipse cx="66" cy="4" rx="38" ry="17" transform="rotate(14 66 4)" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.6" />
+                  <!-- Cuerpo pequeño -->
+                  <ellipse cx="0" cy="48" rx="32" ry="20" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.2" />
+                  <!-- Bufanda roja navideña -->
+                  <path d="M-24 34 Q0 46 24 34 L26 42 Q0 54 -26 42 Z" fill="#dc2626" />
+                  <rect x="8" y="40" width="9" height="18" rx="4" fill="#ef4444" />
+                  <!-- Cabeza esponjosa -->
+                  <ellipse cx="0" cy="6" rx="48" ry="37" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.6" />
+                  <!-- Ojos azules pastel -->
+                  <circle cx="-19" cy="7" r="4.8" fill="#38bdf8" />
+                  <circle cx="19" cy="7" r="4.8" fill="#38bdf8" />
+                  <circle cx="-17.5" cy="5.5" r="1.4" fill="#ffffff" />
+                  <circle cx="20.5" cy="5.5" r="1.4" fill="#ffffff" />
+                  <!-- Mejillas sonrojadas -->
+                  <ellipse cx="-29" cy="16" rx="7.5" ry="4" fill="#fda4af" opacity="0.75" />
+                  <ellipse cx="29" cy="16" rx="7.5" ry="4" fill="#fda4af" opacity="0.75" />
+                  <!-- Sonrisa -->
+                  <path d="M-11 16 Q-5.5 22 0 16 Q5.5 22 11 16" fill="none" stroke="#0c4a6e" stroke-width="2.2" stroke-linecap="round" />
+                  <!-- Gorrito de Santa -->
+                  <path d="M-32 -18 Q-12 -64 26 -38 L16 -13 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2" stroke-linejoin="round" />
+                  <rect x="-36" y="-21" width="58" height="13" rx="6.5" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.6" />
+                  <circle cx="27" cy="-38" r="8.5" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.6" />
+                  <!-- Regalo pequeño -->
+                  <rect x="-18" y="45" width="24" height="19" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" />
+                  <rect x="-8" y="45" width="4" height="19" fill="#dc2626" />
+                  <rect x="-18" y="52.5" width="24" height="4" fill="#dc2626" />
+                </g>
+              </svg>
+            </div>
+
+            <p class="w-full text-center text-sm sm:text-base font-medium text-[#0c4a6e] mt-1 px-2">
+              🎄Feliz navidad, sai, Cinnamonroll tiene algo para ti :)🎄
+            </p>
+          </section>
+
+          <!-- Tarjeta de descripción en bg-[#fffdf9] con borde dorado -->
+          <section class="rounded-2xl bg-[#fffdf9] border border-[#eed074]/70 p-4 sm:p-5 shadow-sm">
+            <p id="day25-description-text" class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          </section>
+
+          <!-- Banner oculto en rojo cereza con el mensaje de Discord y el abrazo -->
+          <div
+            id="day25-hug-banner"
+            class="hidden rounded-2xl bg-gradient-to-r from-[#9e243c] via-[#dc2626] to-[#9e243c] text-[#fffdf9] p-4 sm:p-5 text-center shadow-md border border-[#f7e3a1]/80"
+          >
+            <p class="text-sm sm:text-base text-[#fffdf9] leading-relaxed">
+              Me imagino que ya lo viste en discord, pero si no lo has visto corre a reclamarlo! Así tienes unas decoraciones especiales con las que puedes hacer combinaciones bien lindas de cinnamonroll, te mando un abrazo! 🤍
+            </p>
+          </div>
+
+          <!-- Botón para lanzar confeti y revelar el banner -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <button
+              id="day25-surprise-btn"
+              type="button"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] hover:from-[#dc2626] hover:to-[#ef4444] text-[#fffdf9] border border-[#f7e3a1]/80 shadow-lg active:scale-[0.98] transition cursor-pointer"
+            >
+              <span>🎁</span>
+              <span>Abrir regalo navideño</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Pie del modal -->
       <div class="px-5 sm:px-7 py-4 bg-pine-950/80 border-t border-gold-300/15 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -1088,8 +1254,8 @@
     const CONFIG = {
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
-      overrideDateISO: null,
-      previewMode: false,
+      overrideDateISO: '2026-12-25',
+      previewMode: true,
       web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
@@ -1331,6 +1497,25 @@
             extra: '',
           };
         }
+        if (dayNum === 25) {
+          return {
+            day: 25,
+            dateLabel: '25 de diciembre · ¡Feliz Navidad!',
+            title: 'Una Navidad mágica con Cinnamoroll',
+            category: 'Navidad · Cinnamoroll',
+            icon: '🎄',
+            quote: '',
+            note:
+              'Feliz navidad, sahy! 🌹\n' +
+              'Espero hayas tenido una linda nochebuena en compañía de tus familiares y hayas disfrutado mucho. Te deseo una feliz navidad desde la distancia pero acordándome de ti, y aquí te dejo tu regalo de navidad, que por el ambiente y bueno obviamente te llegará ya sabrás qué es antes de abrir el calendario pero igual el esfuerzo de que se vea bonito está presente\n' +
+              'Te quiero mucho, de Gabo ;)',
+            hasDay25Cinnamonroll: true,
+            embed: null,
+            memory: null,
+            song: null,
+            extra: '',
+          };
+        }
         return {
           day: dayNum,
           dateLabel: `${dayNum} de diciembre`,
@@ -1551,6 +1736,25 @@
         dia_abierto: `Día ${gift.day} de diciembre`,
         fecha_y_hora: formattedTime,
         dispositivo: deviceType,
+      });
+    }
+
+    function notifyCouponRedeemedSilently(gift) {
+      if (CONFIG.previewMode) return;
+      if (!CONFIG.web3FormsAccessKey) return;
+
+      const couponCode = (gift.coupon && gift.coupon.code) || (gift.scratchCard && gift.scratchCard.code) || `DÍA-${gift.day}`;
+      const now = new Date();
+      const formattedTime = now.toLocaleString('es-VE', {
+        dateStyle: 'full',
+        timeStyle: 'medium',
+      });
+
+      sendWeb3FormsReliable({
+        subject: `🎟️ Sahyly canjeó un cupón del Día ${gift.day}`,
+        mensaje: `Sahyly acaba de presionar "Canjear cupón" en el Día ${gift.day} ("${gift.title}").`,
+        cupon: couponCode,
+        fecha_y_hora: formattedTime,
       });
     }
 
@@ -1914,157 +2118,305 @@
       });
     }
 
+    /**
+     * ======================================================================
+     * CONFETI Y FALLBACK DE IMAGEN · DÍA 25 (CINNAMOROLL NAVIDEÑO)
+     * ======================================================================
+     */
+    let day25ConfettiRaf = null;
+    let day25ConfettiParticles = [];
+
+    function stopDay25Confetti() {
+      if (day25ConfettiRaf) {
+        cancelAnimationFrame(day25ConfettiRaf);
+        day25ConfettiRaf = null;
+      }
+      day25ConfettiParticles = [];
+      const canvas = document.getElementById('day25-confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function launchDay25Confetti() {
+      const canvas = document.getElementById('day25-confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+
+      const colors = ['#e2b847', '#f7e3a1', '#dc2626', '#7dd3fc', '#fffdf9', '#fda4af'];
+      const symbols = ['❄', '✦', '★', '●'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.56;
+
+      for (let i = 0; i < 65; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 7 + 3.5;
+        day25ConfettiParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4.5,
+          gravity: 0.16,
+          size: Math.random() * 10 + 10,
+          color: colors[i % colors.length],
+          symbol: symbols[i % symbols.length],
+          alpha: 1,
+          rotation: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.16,
+        });
+      }
+
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = day25ConfettiParticles.length - 1; i >= 0; i--) {
+          const p = day25ConfettiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rotation += p.spin;
+          p.alpha -= 0.012;
+
+          if (p.alpha <= 0 || p.y > canvas.height + 24) {
+            day25ConfettiParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.font = `bold ${p.size}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.symbol, 0, 0);
+          ctx.restore();
+        }
+
+        if (day25ConfettiParticles.length > 0) {
+          day25ConfettiRaf = requestAnimationFrame(tick);
+        } else {
+          day25ConfettiRaf = null;
+        }
+      };
+
+      if (!day25ConfettiRaf) {
+        day25ConfettiRaf = requestAnimationFrame(tick);
+      }
+    }
+
+    function setupDay25ImageFallback() {
+      const img = document.getElementById('day25-cinna-img');
+      const fallback = document.getElementById('day25-cinna-fallback');
+      if (!img || !fallback) return;
+
+      const probe = new Image();
+      probe.onload = () => {
+        fallback.classList.add('hidden');
+        img.setAttribute('opacity', '1');
+      };
+      probe.onerror = () => {
+        img.setAttribute('opacity', '0');
+        fallback.classList.remove('hidden');
+      };
+      probe.src = 'cinamonroll.png';
+    }
+
     function openGiftModal(dayNumber) {
       const gift = CALENDAR_GIFTS.find((g) => g.day === dayNumber);
       if (!gift) return;
 
       state.activeModalDay = dayNumber;
 
-      document.getElementById('modal-day-badge').textContent = String(gift.day);
+      const modalCard = document.getElementById('gift-modal-card');
+      const modalHeader = document.getElementById('gift-modal-header');
+      const badge = document.getElementById('modal-day-badge');
+      const standardBody = document.getElementById('modal-standard-body');
+      const day25Full = document.getElementById('modal-day25-full');
+
+      badge.textContent = String(gift.day);
       document.getElementById('modal-date-label').textContent = gift.dateLabel;
       document.getElementById('modal-day-title').textContent = gift.title;
-      document.getElementById('modal-category-text').textContent = gift.category;
 
-      const categoryIconEl = document.querySelector('#modal-category-pill span:first-child');
-      if (categoryIconEl) categoryIconEl.textContent = gift.icon || '🎁';
+      stopDay25Confetti();
 
-      document.getElementById('modal-opened-status').textContent = 'Guardado en tu calendario';
-
-      const quoteBox = document.getElementById('modal-quote-box');
-      if (gift.quote) {
-        document.getElementById('modal-quote-text').textContent = gift.quote;
-        quoteBox.classList.remove('hidden');
-      } else {
-        quoteBox.classList.add('hidden');
-      }
-
-      const noteWrapper = document.getElementById('modal-note-wrapper');
-      if (gift.note) {
-        document.getElementById('modal-note-text').textContent = gift.note;
-        if (noteWrapper) noteWrapper.classList.remove('hidden');
-      } else {
-        document.getElementById('modal-note-text').textContent = '';
-        if (noteWrapper) noteWrapper.classList.add('hidden');
-      }
-
-      const polaroidsBox = document.getElementById('modal-polaroids-box');
-      if (polaroidsBox) {
-        if (gift.hasPolaroids) {
-          resetPolaroids();
-          polaroidsBox.classList.remove('hidden');
-        } else {
-          polaroidsBox.classList.add('hidden');
-        }
-      }
-
-      updateScratchCardUI(gift);
-      updateCouponUI(gift);
-
-      const miniGameBox = document.getElementById('modal-minigame-box');
-      if (miniGameBox) {
-        if (gift.hasMiniGame) {
-          miniGameBox.classList.remove('hidden');
-          requestAnimationFrame(() => initCreeperMiniGame());
-        } else {
-          stopCreeperMiniGame();
-          miniGameBox.classList.add('hidden');
-        }
-      }
-
-      const embedBox = document.getElementById('modal-embed-box');
-      const embedIframe = document.getElementById('modal-embed-iframe');
-      const embedLink = document.getElementById('modal-embed-link');
-      const replayTulipsBtn = document.getElementById('replay-tulips-btn');
-      if (gift.embed && gift.embed.url) {
-        document.getElementById('modal-embed-title').textContent =
-          gift.embed.title || '🌷 Tus tulipanes rosas interactivos';
-        if (embedLink) {
-          embedLink.href = gift.embed.url;
-          embedLink.querySelector('span:first-child').textContent =
-            gift.embed.buttonText || 'Abrir en pantalla completa';
-        }
-        document.getElementById('modal-embed-hint').textContent = gift.embed.hint || '';
-        if (embedIframe) {
-          embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
-        }
-        if (replayTulipsBtn && embedIframe) {
-          replayTulipsBtn.onclick = () => {
-            embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
-          };
-        }
-        embedBox.classList.remove('hidden');
-      } else {
+      if (gift.hasDay25Cinnamonroll) {
+        // Estética especial Día 25 (Cinnamoroll Navideño)
+        stopCreeperMiniGame();
+        const embedIframe = document.getElementById('modal-embed-iframe');
         if (embedIframe) embedIframe.src = '';
-        embedBox.classList.add('hidden');
-      }
 
-      const memoryBox = document.getElementById('modal-memory-box');
-      const imgWrapper = document.getElementById('modal-image-wrapper');
-      const galleryWrapper = document.getElementById('modal-gallery-wrapper');
-      const imgEl = document.getElementById('modal-memory-image');
-      if (gift.memory) {
-        document.getElementById('modal-memory-caption').textContent = gift.memory.caption || '';
-        document.getElementById('modal-memory-placeholder-note').textContent =
-          gift.memory.placeholderNote || '';
-        if (galleryWrapper) {
-          if (gift.memory.showDay1Gallery) {
-            galleryWrapper.classList.remove('hidden');
+        modalCard.className =
+          'modal-enter relative w-full max-w-2xl bg-[#fffdf9] border-2 border-[#f7e3a1] rounded-3xl shadow-[0_24px_60px_-15px_rgba(12,74,110,0.55)] overflow-hidden my-auto';
+        modalHeader.className =
+          'relative bg-gradient-to-r from-[#9e243c] via-[#dc2626] to-[#9e243c] px-5 sm:px-7 py-4 border-b-2 border-[#f7e3a1]/80 flex items-center justify-between gap-4';
+        badge.className =
+          'inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-[#fffdf9] border-2 border-[#f7e3a1] text-[#9e243c] font-display font-bold text-lg shadow-md';
+
+        if (standardBody) standardBody.classList.add('hidden');
+        document.getElementById('day25-description-text').textContent = gift.note || '';
+        document.getElementById('day25-hug-banner').classList.add('hidden');
+        setupDay25ImageFallback();
+        if (day25Full) day25Full.classList.remove('hidden');
+      } else {
+        // Estética original pino/baya/dorado para todos los demás días
+        modalCard.className =
+          'modal-enter relative w-full max-w-2xl bg-gradient-to-b from-pine-900 to-pine-950 border border-gold-300/35 rounded-3xl shadow-2xl overflow-hidden my-auto';
+        modalHeader.className =
+          'bg-gradient-to-r from-berry-800 via-berry-700 to-berry-800 px-5 sm:px-7 py-4 border-b border-gold-300/25 flex items-center justify-between gap-4';
+        badge.className =
+          'inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gold-400/20 border border-gold-300/40 text-gold-200 font-display font-bold text-lg';
+
+        if (day25Full) day25Full.classList.add('hidden');
+        if (standardBody) standardBody.classList.remove('hidden');
+
+        document.getElementById('modal-category-text').textContent = gift.category;
+
+        const categoryIconEl = document.querySelector('#modal-category-pill span:first-child');
+        if (categoryIconEl) categoryIconEl.textContent = gift.icon || '🎁';
+
+        document.getElementById('modal-opened-status').textContent = 'Guardado en tu calendario';
+
+        const quoteBox = document.getElementById('modal-quote-box');
+        if (gift.quote) {
+          document.getElementById('modal-quote-text').textContent = gift.quote;
+          quoteBox.classList.remove('hidden');
+        } else {
+          quoteBox.classList.add('hidden');
+        }
+
+        const noteWrapper = document.getElementById('modal-note-wrapper');
+        if (gift.note) {
+          document.getElementById('modal-note-text').textContent = gift.note;
+          if (noteWrapper) noteWrapper.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-note-text').textContent = '';
+          if (noteWrapper) noteWrapper.classList.add('hidden');
+        }
+
+        const polaroidsBox = document.getElementById('modal-polaroids-box');
+        if (polaroidsBox) {
+          if (gift.hasPolaroids) {
+            resetPolaroids();
+            polaroidsBox.classList.remove('hidden');
           } else {
-            galleryWrapper.classList.add('hidden');
+            polaroidsBox.classList.add('hidden');
           }
         }
-        if (gift.memory.imageUrl) {
-          imgEl.src = gift.memory.imageUrl;
-          imgEl.onerror = () => {
+
+        updateScratchCardUI(gift);
+        updateCouponUI(gift);
+
+        const miniGameBox = document.getElementById('modal-minigame-box');
+        if (miniGameBox) {
+          if (gift.hasMiniGame) {
+            miniGameBox.classList.remove('hidden');
+            requestAnimationFrame(() => initCreeperMiniGame());
+          } else {
+            stopCreeperMiniGame();
+            miniGameBox.classList.add('hidden');
+          }
+        }
+
+        const embedBox = document.getElementById('modal-embed-box');
+        const embedIframe = document.getElementById('modal-embed-iframe');
+        const embedLink = document.getElementById('modal-embed-link');
+        const replayTulipsBtn = document.getElementById('replay-tulips-btn');
+        if (gift.embed && gift.embed.url) {
+          document.getElementById('modal-embed-title').textContent =
+            gift.embed.title || '🌷 Tus tulipanes rosas interactivos';
+          if (embedLink) {
+            embedLink.href = gift.embed.url;
+            embedLink.querySelector('span:first-child').textContent =
+              gift.embed.buttonText || 'Abrir en pantalla completa';
+          }
+          document.getElementById('modal-embed-hint').textContent = gift.embed.hint || '';
+          if (embedIframe) {
+            embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
+          }
+          if (replayTulipsBtn && embedIframe) {
+            replayTulipsBtn.onclick = () => {
+              embedIframe.src = `${gift.embed.url}?t=${Date.now()}`;
+            };
+          }
+          embedBox.classList.remove('hidden');
+        } else {
+          if (embedIframe) embedIframe.src = '';
+          embedBox.classList.add('hidden');
+        }
+
+        const memoryBox = document.getElementById('modal-memory-box');
+        const imgWrapper = document.getElementById('modal-image-wrapper');
+        const galleryWrapper = document.getElementById('modal-gallery-wrapper');
+        const imgEl = document.getElementById('modal-memory-image');
+        if (gift.memory) {
+          document.getElementById('modal-memory-caption').textContent = gift.memory.caption || '';
+          document.getElementById('modal-memory-placeholder-note').textContent =
+            gift.memory.placeholderNote || '';
+          if (galleryWrapper) {
+            if (gift.memory.showDay1Gallery) {
+              galleryWrapper.classList.remove('hidden');
+            } else {
+              galleryWrapper.classList.add('hidden');
+            }
+          }
+          if (gift.memory.imageUrl) {
+            imgEl.src = gift.memory.imageUrl;
+            imgEl.onerror = () => {
+              imgWrapper.classList.add('hidden');
+            };
+            imgWrapper.classList.remove('hidden');
+          } else {
             imgWrapper.classList.add('hidden');
-          };
-          imgWrapper.classList.remove('hidden');
-        } else {
-          imgWrapper.classList.add('hidden');
-        }
-        memoryBox.classList.remove('hidden');
-      } else {
-        if (galleryWrapper) galleryWrapper.classList.add('hidden');
-        memoryBox.classList.add('hidden');
-      }
-
-      const songBox = document.getElementById('modal-song-box');
-      const songTitleEl = document.getElementById('modal-song-title');
-      const songCodeWrapper = document.getElementById('modal-song-code-wrapper');
-      const songCodeImg = document.getElementById('modal-song-code-img');
-      if (gift.song) {
-        if (songTitleEl) {
-          if (gift.song.title) {
-            songTitleEl.textContent = gift.song.title;
-            songTitleEl.classList.remove('hidden');
-          } else {
-            songTitleEl.textContent = '';
-            songTitleEl.classList.add('hidden');
           }
-        }
-        document.getElementById('modal-song-note').textContent = gift.song.note || '';
-        if (gift.song.codeImage) {
-          songCodeImg.src = gift.song.codeImage;
-          songCodeImg.onerror = () => {
-            songCodeWrapper.classList.add('hidden');
-          };
-          songCodeWrapper.classList.remove('hidden');
+          memoryBox.classList.remove('hidden');
         } else {
-          songCodeWrapper.classList.add('hidden');
+          if (galleryWrapper) galleryWrapper.classList.add('hidden');
+          memoryBox.classList.add('hidden');
         }
-        songBox.classList.remove('hidden');
-      } else {
-        if (songTitleEl) songTitleEl.classList.add('hidden');
-        if (songCodeWrapper) songCodeWrapper.classList.add('hidden');
-        songBox.classList.add('hidden');
-      }
 
-      const extraBox = document.getElementById('modal-extra-box');
-      if (gift.extra) {
-        document.getElementById('modal-extra-text').textContent = gift.extra;
-        extraBox.classList.remove('hidden');
-      } else {
-        extraBox.classList.add('hidden');
+        const songBox = document.getElementById('modal-song-box');
+        const songTitleEl = document.getElementById('modal-song-title');
+        const songCodeWrapper = document.getElementById('modal-song-code-wrapper');
+        const songCodeImg = document.getElementById('modal-song-code-img');
+        if (gift.song) {
+          if (songTitleEl) {
+            if (gift.song.title) {
+              songTitleEl.textContent = gift.song.title;
+              songTitleEl.classList.remove('hidden');
+            } else {
+              songTitleEl.textContent = '';
+              songTitleEl.classList.add('hidden');
+            }
+          }
+          document.getElementById('modal-song-note').textContent = gift.song.note || '';
+          if (gift.song.codeImage) {
+            songCodeImg.src = gift.song.codeImage;
+            songCodeImg.onerror = () => {
+              songCodeWrapper.classList.add('hidden');
+            };
+            songCodeWrapper.classList.remove('hidden');
+          } else {
+            songCodeWrapper.classList.add('hidden');
+          }
+          songBox.classList.remove('hidden');
+        } else {
+          if (songTitleEl) songTitleEl.classList.add('hidden');
+          if (songCodeWrapper) songCodeWrapper.classList.add('hidden');
+          songBox.classList.add('hidden');
+        }
+
+        const extraBox = document.getElementById('modal-extra-box');
+        if (gift.extra) {
+          document.getElementById('modal-extra-text').textContent = gift.extra;
+          extraBox.classList.remove('hidden');
+        } else {
+          extraBox.classList.add('hidden');
+        }
       }
 
       const prevBtn = document.getElementById('prev-day-btn');
@@ -2106,6 +2458,7 @@
     function closeGiftModal() {
       stopBgGiftAudio();
       stopCreeperMiniGame();
+      stopDay25Confetti();
       const embedIframe = document.getElementById('modal-embed-iframe');
       if (embedIframe) embedIframe.src = '';
       const modal = document.getElementById('gift-modal');
@@ -2759,6 +3112,30 @@
     }
 
     function bindEvents() {
+      const quickDay25Btn = document.getElementById('quick-day25-btn');
+      if (quickDay25Btn) {
+        quickDay25Btn.addEventListener('click', () => {
+          state.openedDays.add(25);
+          saveOpenedDays();
+          updateProgressHeader();
+          renderCalendarGrid();
+          openGiftModal(25);
+        });
+      }
+
+      const day25SurpriseBtn = document.getElementById('day25-surprise-btn');
+      if (day25SurpriseBtn) {
+        day25SurpriseBtn.addEventListener('click', () => {
+          launchDay25Confetti();
+          const banner = document.getElementById('day25-hug-banner');
+          if (banner) {
+            banner.classList.remove('hidden', 'modal-enter');
+            void banner.offsetWidth;
+            banner.classList.add('modal-enter');
+          }
+        });
+      }
+
       const toggleSnowBtn = document.getElementById('toggle-snow-btn');
       if (toggleSnowBtn) {
         toggleSnowBtn.addEventListener('click', () => {
@@ -2881,5 +3258,8 @@
       animateSnow();
     });
   </script>
+
+  <!-- Lienzo de confeti del Día 25 -->
+  <canvas id="day25-confetti-canvas" aria-hidden="true"></canvas>
 </body>
 </html>
