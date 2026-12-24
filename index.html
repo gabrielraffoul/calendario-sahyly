@@ -345,17 +345,7 @@
     </div>
 
     <!-- Barra superior de controles sutiles -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-end gap-2">
-      <button
-        id="quick-day25-btn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-[#9e243c] via-[#dc2626] to-[#9e243c] hover:from-[#b91c1c] hover:to-[#ef4444] text-[#fffdf9] border border-gold-200/70 shadow-md transition cursor-pointer"
-        title="Abrir directamente el modal rediseñado del Día 25"
-      >
-        <span>🎄</span>
-        <span>Ver Día 25</span>
-      </button>
-
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-end">
       <button
         id="toggle-snow-btn"
         type="button"
@@ -1254,8 +1244,8 @@
     const CONFIG = {
       recipientName: 'Sahyly',
       firstChatDate: '08 de agosto de 2025 · Nuestro primer chat',
-      overrideDateISO: '2026-12-25',
-      previewMode: true,
+      overrideDateISO: null,
+      previewMode: false,
       web3FormsAccessKey: '977be96a-751f-4e9b-9d8c-06656524fcfd',
     };
 
@@ -3112,17 +3102,6 @@
     }
 
     function bindEvents() {
-      const quickDay25Btn = document.getElementById('quick-day25-btn');
-      if (quickDay25Btn) {
-        quickDay25Btn.addEventListener('click', () => {
-          state.openedDays.add(25);
-          saveOpenedDays();
-          updateProgressHeader();
-          renderCalendarGrid();
-          openGiftModal(25);
-        });
-      }
-
       const day25SurpriseBtn = document.getElementById('day25-surprise-btn');
       if (day25SurpriseBtn) {
         day25SurpriseBtn.addEventListener('click', () => {
